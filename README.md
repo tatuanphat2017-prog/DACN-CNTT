@@ -19,7 +19,7 @@ Frontend (React) ──► Backend (ASP.NET Core 10) ──► SQL Server 2022
 |---|---|
 | `backend/` | ASP.NET Core Web API + EF Core |
 | `ml-service/` | FastAPI phục vụ mô hình dự đoán |
-| `frontend/` | React + Vite + TailwindCSS |
+| `frontend/` | React + TypeScript + Vite; see [frontend/README.md](frontend/README.md) |
 | `docs/` | Báo cáo, use case, ERD |
 
 ## Chạy toàn bộ hệ thống bằng Docker
@@ -38,6 +38,7 @@ Yêu cầu: Docker Desktop đang chạy.
    - Swagger: http://localhost:8080/swagger
    - Health: http://localhost:8080/api/health → `{"backend":true,"database":true,"mlService":true}`
    - ML service: http://localhost:8000/docs
+   - Frontend: http://localhost:5173
 
 Dừng hệ thống: `docker compose down` (dữ liệu DB vẫn giữ trong volume).
 
