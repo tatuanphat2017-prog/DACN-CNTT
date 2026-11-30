@@ -991,3 +991,31 @@ a {
 .modal .empty :is(span, p, small) {
   color: var(--on-forest-muted) !important;
 }
+
+/* ---- Chữ phụ đậm hơn để dễ đọc ---- */
+:root {
+  --on-forest-muted: #d6e5dc;
+}
+.page-heading p,
+.sidebar-help,
+.sidebar-help span,
+.brand-sub,
+.side-label,
+.user-mini-copy span,
+.crumb,
+.crumb strong,
+.topbar .today,
+.page-footer,
+.page-footer span {
+  color: #34332a !important;
+}
+.suggestions,
+.suggestions li,
+.risk-card li {
+  color: var(--on-forest) !important;
+}
+.week-day > header span,
+.transcript-semester summary span,
+.transcript-semester summary div > span {
+  color: var(--on-forest-muted) !important;
+}
