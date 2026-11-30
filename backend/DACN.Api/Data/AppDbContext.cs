@@ -46,6 +46,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.Property(x => x.StudentCode).HasMaxLength(20);
             e.Property(x => x.ClassName).HasMaxLength(50);
+            e.Property(x => x.PhoneNumber).HasMaxLength(20);
+            e.Property(x => x.Address).HasMaxLength(300);
             e.HasIndex(x => x.StudentCode).IsUnique();
             e.HasOne(x => x.User).WithOne(u => u.Student)
                 .HasForeignKey<Student>(x => x.UserId).OnDelete(DeleteBehavior.Cascade);

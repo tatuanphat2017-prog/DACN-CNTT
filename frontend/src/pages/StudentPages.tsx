@@ -24,6 +24,7 @@ import {
 import type { Row, Session } from "../types";
 import { request, send } from "../lib/api";
 import { date, hm, num, roleName, riskName, cn } from "../lib/format";
+import { Place } from "../components/place";
 import {
   useLoad,
   Status,
@@ -129,14 +130,13 @@ export function StudentDashboard({ session }: { session: Session }) {
                         {hm(sch.endTime)}
                       </b>
                     </span>
-                    <span>
-                      Phòng <b>{sch.roomCode}</b> · Tòa {sch.building} · Tầng{" "}
-                      {sch.floor}
-                    </span>
-                    <em>
-                      Tiết {sch.startPeriod}–
-                      {sch.startPeriod + sch.periodCount - 1}
-                    </em>
+                    <Place
+                      building={sch.building}
+                      floor={sch.floor}
+                      room={sch.roomCode}
+                      from={sch.startPeriod}
+                      to={sch.startPeriod + sch.periodCount - 1}
+                    />
                   </div>
                 ) : (
                   <div className="course-schedule">

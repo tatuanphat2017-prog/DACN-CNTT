@@ -30,6 +30,7 @@ import {
   Empty,
 } from "./components/shared";
 import { Login, ChangePassword } from "./pages/AuthPages";
+import { ProfilePage } from "./pages/ProfilePage";
 import {
   StudentDashboard,
   MySections,
@@ -147,7 +148,9 @@ export default function App() {
   const navItems = menus[role] as readonly (readonly [string, string, any])[];
   const pageTitle = section
     ? `${section.courseName || section.code || "Lớp học phần"}`
-    : navItems.find((x) => x[1] === nav)?.[0] || "Tổng quan";
+    : nav === "profile"
+      ? "Hồ sơ cá nhân"
+      : navItems.find((x) => x[1] === nav)?.[0] || "Tổng quan";
   return (
     <div className="shell">
       <aside className={cn("sidebar", mobile && "sidebar-open")}>
@@ -201,11 +204,21 @@ export default function App() {
             <span>Hỗ trợ sử dụng</span>
           </div>
           <div className="user-mini">
-            <div className="avatar">{session.user.fullName.slice(0, 1)}</div>
-            <div className="user-mini-copy">
-              <b>{session.user.fullName}</b>
-              <span>{roleName[role]}</span>
-            </div>
+            <button
+              className="user-mini-link"
+              title="Xem hồ sơ cá nhân"
+              onClick={() => {
+                setNav("profile");
+                setSection(null);
+                setMobile(false);
+              }}
+            >
+              <div className="avatar">{session.user.fullName.slice(0, 1)}</div>
+              <div className="user-mini-copy">
+                <b>{session.user.fullName}</b>
+                <span>{roleName[role]}</span>
+              </div>
+            </button>
             <button className="icon-button" title="Đăng xuất" onClick={logout}>
               <LogOut size={16} />
             </button>
@@ -318,6 +331,7 @@ export default function App() {
 function pageDescription(nav: string, role: string) {
   const d: Record<string, string> = {
     overview: "Theo dõi tiến độ học tập và các hoạt động gần đây.",
+    profile: "Thông tin cá nhân và thông tin liên hệ của bạn.",
     users: "Quản lý tài khoản và hồ sơ trong hệ thống.",
     import: "Tạo hồ sơ sinh viên từ bảng tính Excel.",
     catalogs: "Quản lý khoa và danh mục môn học.",
@@ -381,6 +395,8 @@ function Content({
   if (nav === "models")
     return <ModelsPage session={session} notice={onNotice} />;
   if (nav === "warnings") return <WarningsPage session={session} />;
+  if (nav === "profile")
+    return <ProfilePage session={session} notice={onNotice} />;
   if (nav === "my-sections") return <MySections session={session} />;
   if (nav === "timetable") return <TimetablePage session={session} />;
   if (nav === "exams") return <ExamsPage session={session} />;

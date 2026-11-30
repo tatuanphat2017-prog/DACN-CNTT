@@ -733,3 +733,175 @@ a {
 .session-row .session-number {
   color: #2a2a22 !important;
 }
+
+/* Bôi đen chữ vẫn phải đọc được (trước đây nền nhạt + chữ sáng nên mất chữ) */
+::selection,
+*::selection {
+  background: var(--purple);
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
+
+/* Dòng vị trí: Tòa - Lầu - Phòng, kế bên là Tiết */
+.place-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin: 6px 0 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #ffffff14;
+}
+.place-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13px;
+  color: var(--on-forest);
+}
+.place-main span {
+  color: var(--on-forest-muted) !important;
+}
+.place-main b {
+  color: var(--purple-soft) !important;
+  font-weight: 700;
+}
+.period-chip {
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--purple);
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.schedule-card small,
+.tl-event small {
+  color: var(--on-forest) !important;
+  opacity: 0.85;
+}
+.course-schedule .place-row {
+  background: #00000026;
+  margin: 2px 0 0;
+}
+
+/* ---- Hồ sơ cá nhân ---- */
+.user-mini-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 4px;
+  border-radius: 8px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.user-mini-link:hover {
+  background: #e4d9bd;
+}
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  background: var(--forest-deep);
+  color: var(--on-forest);
+  border-radius: 10px;
+  padding: 28px 34px;
+  margin-bottom: 15px;
+}
+.profile-hero h2 {
+  font:
+    400 30px "Space Grotesk",
+    sans-serif;
+  margin: 6px 0;
+}
+.profile-hero p {
+  margin: 0;
+  color: var(--on-forest-muted);
+  font-size: 14px;
+}
+.profile-hero .eyebrow {
+  color: var(--on-forest-muted) !important;
+}
+.profile-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--purple);
+  color: #fff;
+  font:
+    500 32px "Space Grotesk",
+    sans-serif;
+  flex: none;
+}
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px 21px 22px;
+}
+.profile-item {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #ffffff14;
+}
+.profile-item span {
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  color: var(--on-forest-muted) !important;
+}
+.profile-item b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.profile-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  padding: 18px 21px 8px;
+}
+.profile-form .field {
+  display: grid;
+  gap: 6px;
+}
+.profile-form .field:last-child {
+  grid-column: 1 / -1;
+}
+.profile-form .field span {
+  font-size: 13px;
+  color: var(--on-forest);
+}
+.profile-form input,
+.profile-form textarea {
+  width: 100%;
+  border: 1px solid var(--sand-line);
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #1d1d1a;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+}
+.profile-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 21px 20px;
+}
+@media (max-width: 900px) {
+  .profile-grid,
+  .profile-form {
+    grid-template-columns: 1fr;
+  }
+}
