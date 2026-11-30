@@ -1085,3 +1085,19 @@ a {
 .side-note {
   color: #34332a !important;
 }
+
+/* Nút số buổi vắng trong bảng điểm: nhìn rõ là bấm được */
+.absent-link {
+  border: 1px solid #ffffff80;
+  background: #ffffff1f;
+  color: #ffffff !important;
+  border-radius: 99px;
+  padding: 3px 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.absent-link:hover {
+  background: #ffffff;
+  color: var(--forest) !important;
+}

@@ -1172,11 +1172,11 @@ export function Grades({
                 render: (v: number, r: Row) =>
                   v > 0 ? (
                     <button
-                      className="text-action"
-                      title="Xem các buổi vắng"
+                      className="absent-link"
+                      title="Bấm để xem các buổi vắng"
                       onClick={() => openAbsence(r)}
                     >
-                      {v} buổi
+                      {v} buổi ›
                     </button>
                   ) : (
                     "0"
