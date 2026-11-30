@@ -21,7 +21,8 @@ public static class DemoDataSeeder
     private const int LecturerCount = 6;
     private const int TotalSessions = 15;
     private const int SessionsHeldNow = 8;        // học kỳ hiện tại đã học 8/15 buổi (đã qua giữa kỳ)
-    private const int CoursesPerSemester = 5;
+    private const int GroupSize = 40;            // sinh viên chia thành các nhóm 40 bạn liên tiếp (SV001-040, SV041-080, SV081-120); mỗi lớp học phần là một nhóm
+    private const int GroupCount = StudentCount / GroupSize;
 
     private static readonly (string Code, string Name, int Credits)[] CourseList =
     [
@@ -55,7 +56,6 @@ public static class DemoDataSeeder
         public double Diligence { get; init; }
         public decimal? InitialGpa { get; init; }
         public List<(decimal Total, bool Passed, int Credits)> History { get; } = [];
-        public List<int> Remaining { get; } = [];
     }
 
     public static async Task SeedAsync(IServiceProvider services)
@@ -102,7 +102,7 @@ public static class DemoDataSeeder
         {
             var code = $"SV{i:000}";
             var year = i <= 40 ? 2023 : i <= 80 ? 2024 : 2025;
-            var className = i <= 100 ? $"CNTT{year}A" : $"CNTT{year}B";
+            var className = $"CNTT{year}A";
             var ability = Normal(rng);
             var diligence = 0.5 * ability + Math.Sqrt(0.75) * Normal(rng);     // chăm chỉ có tương quan nhẹ với năng lực
             var user = new User
@@ -127,11 +127,6 @@ public static class DemoDataSeeder
             .ToList();
 
         var weights = new SectionWeights(0.10m, 0.20m, 0.20m, 0.50m);
-        foreach (var s in students)
-        {
-            s.Remaining.AddRange(Enumerable.Range(0, courses.Count));
-        }
-
         var sections = new List<CourseSection>();
         var enrollments = new List<Enrollment>();
         var sessions = new List<AttendanceSession>();
@@ -168,12 +163,18 @@ public static class DemoDataSeeder
             }
 
             var pending = new List<(SimStudent Student, Enrollment Enrollment, int CourseIndex)>();
-            foreach (var sim in students)
+            // Mỗi lớp học phần gồm đúng một nhóm 40 sinh viên liên tiếp. Nhóm của môn c trong học kỳ s là (c + s) mod 3,
+            // nên mỗi học kỳ một sinh viên học 5-6 môn và qua 3 học kỳ học đủ cả 16 môn, mỗi môn một lần.
+            for (var studentIndex = 0; studentIndex < students.Count; studentIndex++)
             {
-                var picks = sim.Remaining.OrderBy(_ => rng.Next()).Take(CoursesPerSemester).ToList();
-                foreach (var courseIndex in picks)
+                var sim = students[studentIndex];
+                var group = studentIndex / GroupSize;
+                for (var courseIndex = 0; courseIndex < courses.Count; courseIndex++)
                 {
-                    sim.Remaining.Remove(courseIndex);
+                    if ((courseIndex + semIndex) % GroupCount != group)
+                    {
+                        continue;
+                    }
                     var enrollment = new Enrollment
                     {
                         CourseSection = semSections[courseIndex], Student = sim.Student,
