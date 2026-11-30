@@ -1,7 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap");
 
 :root {
-  font-family: Inter, Arial, sans-serif;
+  font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
   color: #212121;
   background: #fff;
   font-synthesis: none;
@@ -63,7 +63,7 @@ textarea:focus-visible {
   z-index: 20;
 }
 .brand {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Be Vietnam Pro", sans-serif;
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.5px;
@@ -80,13 +80,13 @@ textarea:focus-visible {
   background: #17171c;
   color: white;
   border-radius: 9px;
-  font-family: "Space Grotesk";
+  font-family: "Be Vietnam Pro";
   font-size: 20px;
 }
 .brand-sub {
   display: block;
   font:
-    13px Inter,
+    13px "Be Vietnam Pro",
     sans-serif;
   letter-spacing: 1.1px;
   color: #878791;
@@ -102,7 +102,7 @@ textarea:focus-visible {
 .session-number,
 .active-label {
   font:
-    14px Inter,
+    14px "Be Vietnam Pro",
     sans-serif;
   letter-spacing: 1px;
 }
@@ -317,8 +317,8 @@ textarea:focus-visible {
 }
 .page-heading h1 {
   font:
-    500 41px/1.1 "Space Grotesk",
-    Inter,
+    500 41px/1.1 "Be Vietnam Pro",
+    "Be Vietnam Pro",
     sans-serif;
   letter-spacing: -1.2px;
   margin: 0;
@@ -373,7 +373,7 @@ textarea:focus-visible {
 }
 .welcome-band h2 {
   font:
-    500 37px/1.12 "Space Grotesk",
+    500 37px/1.12 "Be Vietnam Pro",
     sans-serif;
   letter-spacing: -1px;
   margin: 0 0 10px;
@@ -414,7 +414,7 @@ textarea:focus-visible {
 }
 .section-title-row h2 {
   font:
-    500 26px "Space Grotesk",
+    500 26px "Be Vietnam Pro",
     sans-serif;
   letter-spacing: -0.55px;
   margin: 0;
@@ -469,7 +469,7 @@ textarea:focus-visible {
 .section-card h3,
 .student-course h3 {
   font:
-    600 20px "Space Grotesk",
+    600 20px "Be Vietnam Pro",
     sans-serif;
   letter-spacing: -0.25px;
   margin: 19px 0 6px;
@@ -545,7 +545,7 @@ textarea:focus-visible {
   color: #85858e;
 }
 .stat-value {
-  font: 500 39px "Space Grotesk";
+  font: 500 39px "Be Vietnam Pro";
   margin-top: 13px;
   letter-spacing: -1px;
 }
@@ -628,7 +628,7 @@ textarea:focus-visible {
   font-size: 16px;
 }
 .risk-summary b {
-  font: 500 28px "Space Grotesk";
+  font: 500 28px "Be Vietnam Pro";
   color: #27272e;
 }
 .risk-summary-high {
@@ -661,7 +661,7 @@ textarea:focus-visible {
 }
 .panel-head h3 {
   font:
-    600 18px "Space Grotesk",
+    600 18px "Be Vietnam Pro",
     sans-serif;
   margin: 0;
   letter-spacing: -0.2px;
@@ -723,7 +723,7 @@ thead {
 }
 th {
   font:
-    13px Inter,
+    13px "Be Vietnam Pro",
     sans-serif;
   letter-spacing: 0.65px;
   color: #888891;
@@ -917,7 +917,7 @@ tbody tr.clickable {
   margin-bottom: 18px;
 }
 .detail-banner h2 {
-  font: 600 25px "Space Grotesk";
+  font: 600 25px "Be Vietnam Pro";
   margin: 8px 0;
 }
 .detail-banner p {
@@ -1128,7 +1128,7 @@ tbody tr.clickable {
   gap: 10px;
 }
 .risk-card h3 {
-  font: 600 18px "Space Grotesk";
+  font: 600 18px "Be Vietnam Pro";
   margin: 8px 0;
 }
 .risk-score {
@@ -1137,7 +1137,7 @@ tbody tr.clickable {
   margin: 12px 0;
 }
 .risk-score > b {
-  font: 500 31px "Space Grotesk";
+  font: 500 31px "Be Vietnam Pro";
   color: #a74e3b;
 }
 .risk-score > span {
@@ -1324,7 +1324,7 @@ tbody tr.clickable {
   display: block;
 }
 .result-stats b {
-  font: 23px "Space Grotesk";
+  font: 23px "Be Vietnam Pro";
 }
 .result-stats span {
   font-size: 13px;
@@ -1348,7 +1348,7 @@ tbody tr.clickable {
   position: absolute;
   left: 0;
   color: #003c33;
-  font: 14px Inter;
+  font: 14px "Be Vietnam Pro";
 }
 .steps b,
 .steps span {
@@ -1377,7 +1377,7 @@ tbody tr.clickable {
   color: #c0d9cf;
 }
 .model-status h3 {
-  font: 600 21px "Space Grotesk";
+  font: 600 21px "Be Vietnam Pro";
   margin: 0;
 }
 .model-status p {
@@ -1416,7 +1416,7 @@ tbody tr.clickable {
   margin-top: 4px;
 }
 .grade-breakdown b {
-  font: 18px "Space Grotesk";
+  font: 18px "Be Vietnam Pro";
 }
 .total-grade {
   margin: 5px 18px 18px;
@@ -1429,7 +1429,7 @@ tbody tr.clickable {
   font-size: 14px;
 }
 .total-grade b {
-  font: 25px "Space Grotesk";
+  font: 25px "Be Vietnam Pro";
 }
 .back-link {
   border: 0;
@@ -1518,7 +1518,7 @@ tbody tr.clickable {
 .chart-label {
   fill: #85858d;
   font:
-    14px Inter,
+    14px "Be Vietnam Pro",
     Arial,
     sans-serif;
 }
@@ -1535,7 +1535,7 @@ tbody tr.clickable {
   gap: 9px;
   color: #85858e;
   font:
-    13px Inter,
+    13px "Be Vietnam Pro",
     sans-serif;
   letter-spacing: 0.7px;
 }
@@ -1548,7 +1548,7 @@ tbody tr.clickable {
   background: white;
   color: #34343b;
   font:
-    15px Inter,
+    15px "Be Vietnam Pro",
     Arial,
     sans-serif;
   letter-spacing: 0;
@@ -1605,12 +1605,12 @@ tbody tr.clickable {
 .schedule-time {
   color: #003c33;
   font:
-    14px Inter,
+    14px "Be Vietnam Pro",
     sans-serif;
 }
 .schedule-card h4 {
   font:
-    600 15px/1.35 "Space Grotesk",
+    600 15px/1.35 "Be Vietnam Pro",
     sans-serif;
   color: #26262d;
   margin: 0;
@@ -1698,7 +1698,7 @@ tbody tr.clickable {
 }
 .daily-event-time b {
   font:
-    14px Inter,
+    14px "Be Vietnam Pro",
     sans-serif;
   color: #003c33;
 }
@@ -1739,7 +1739,7 @@ tbody tr.clickable {
 }
 .transcript-hero h2 {
   font:
-    500 29px "Space Grotesk",
+    500 29px "Be Vietnam Pro",
     sans-serif;
   margin: 0;
 }
@@ -1757,14 +1757,14 @@ tbody tr.clickable {
 }
 .transcript-cumulative span {
   font:
-    13px Inter,
+    13px "Be Vietnam Pro",
     sans-serif;
   letter-spacing: 0.8px;
   color: #bdd4ca;
 }
 .transcript-cumulative b {
   font:
-    500 36px "Space Grotesk",
+    500 36px "Be Vietnam Pro",
     sans-serif;
 }
 .transcript-cumulative small {
@@ -1787,13 +1787,13 @@ tbody tr.clickable {
 }
 .year-gpa-card span {
   font:
-    13px Inter,
+    13px "Be Vietnam Pro",
     sans-serif;
   color: #85858d;
 }
 .year-gpa-card b {
   font:
-    500 28px "Space Grotesk",
+    500 28px "Be Vietnam Pro",
     sans-serif;
 }
 .year-gpa-card small {
@@ -1855,14 +1855,14 @@ tbody tr.clickable {
 }
 .admin-stat span {
   font:
-    13px Inter,
+    13px "Be Vietnam Pro",
     sans-serif;
   color: #85858d;
   letter-spacing: 0.45px;
 }
 .admin-stat b {
   font:
-    600 20px "Space Grotesk",
+    600 20px "Be Vietnam Pro",
     sans-serif;
   color: #222229;
 }
@@ -1924,7 +1924,7 @@ tbody tr.clickable {
 }
 .risk-stat b {
   font:
-    600 21px "Space Grotesk",
+    600 21px "Be Vietnam Pro",
     sans-serif;
 }
 .risk-stat-low {
@@ -1985,7 +1985,7 @@ tbody tr.clickable {
 .section-schedule-strip b {
   margin-right: 7px;
   font:
-    13px Inter,
+    13px "Be Vietnam Pro",
     sans-serif;
   color: #477360;
 }
@@ -2025,7 +2025,7 @@ tbody tr.clickable {
   align-items: center;
 }
 .modal-head h2 {
-  font: 600 23px "Space Grotesk";
+  font: 600 23px "Be Vietnam Pro";
   margin: 0;
 }
 .modal-head .eyebrow {
@@ -2091,7 +2091,7 @@ tbody tr.clickable {
   padding: 4px 0 18px;
 }
 .user-detail h3 {
-  font: 600 20px "Space Grotesk";
+  font: 600 20px "Be Vietnam Pro";
   margin: 11px 0 3px;
 }
 .user-detail > p {
@@ -2161,7 +2161,7 @@ tbody tr.clickable {
   overflow: hidden;
 }
 .login-brand {
-  font: 600 15px Inter;
+  font: 600 15px "Be Vietnam Pro";
   letter-spacing: 1px;
   display: flex;
   align-items: center;
@@ -2179,7 +2179,7 @@ tbody tr.clickable {
 }
 .login-feature h1 {
   font:
-    400 clamp(48px, 6vw, 78px)/0.98 "Space Grotesk",
+    400 clamp(48px, 6vw, 78px)/0.98 "Be Vietnam Pro",
     sans-serif;
   letter-spacing: -3.5px;
   margin: 13px 0 18px;
@@ -2234,7 +2234,7 @@ tbody tr.clickable {
   border: 1px solid #ffffff39;
   border-radius: 20px;
   padding: 7px 10px;
-  font: 9px Inter;
+  font: 9px "Be Vietnam Pro";
   letter-spacing: 0.7px;
 }
 .tag-a {
@@ -2247,7 +2247,7 @@ tbody tr.clickable {
 }
 .login-visual-foot,
 .login-side-foot {
-  font: 13px Inter;
+  font: 13px "Be Vietnam Pro";
   letter-spacing: 0.6px;
   color: #b4d0c5;
   display: flex;
@@ -2268,7 +2268,7 @@ tbody tr.clickable {
   color: #24714f;
 }
 .login-card h2 {
-  font: 500 41px "Space Grotesk";
+  font: 500 41px "Be Vietnam Pro";
   letter-spacing: -1.3px;
   margin: 0;
 }

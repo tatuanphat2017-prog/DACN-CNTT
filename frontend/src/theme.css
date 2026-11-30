@@ -18,7 +18,7 @@
   --good: #8ff0b6;
   --bad: #ffac9b;
   --warn: #ffd78a;
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
   font-weight: 500;
   color: var(--sand-ink);
   background: var(--sand);
@@ -297,7 +297,7 @@ a {
 .planner-block-title h4 {
   margin: 0;
   font:
-    600 18px "Space Grotesk",
+    600 18px "Be Vietnam Pro",
     sans-serif;
 }
 .planner-block-title span {
@@ -396,7 +396,7 @@ a {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   font:
-    700 15px Inter,
+    700 15px "Be Vietnam Pro",
     sans-serif;
   letter-spacing: 0.5px;
   color: #5b5640;
@@ -471,7 +471,7 @@ a {
 }
 .score-big {
   font:
-    700 18px "Space Grotesk",
+    700 18px "Be Vietnam Pro",
     sans-serif;
 }
 
@@ -527,7 +527,7 @@ a {
 }
 .kpi-tile b {
   font:
-    600 35px "Space Grotesk",
+    600 35px "Be Vietnam Pro",
     sans-serif;
 }
 .kpi-tile small {
@@ -548,7 +548,7 @@ a {
 .chart-card h3 {
   margin: 0 0 4px;
   font:
-    600 18px "Space Grotesk",
+    600 18px "Be Vietnam Pro",
     sans-serif;
 }
 .chart-card p {
@@ -564,7 +564,7 @@ a {
 .chart-svg text {
   fill: var(--on-forest-muted);
   font:
-    14px Inter,
+    14px "Be Vietnam Pro",
     sans-serif;
 }
 .chart-svg .bar {
@@ -819,7 +819,7 @@ a {
 }
 .profile-hero h2 {
   font:
-    500 35px "Space Grotesk",
+    500 35px "Be Vietnam Pro",
     sans-serif;
   margin: 6px 0;
 }
@@ -840,7 +840,7 @@ a {
   background: var(--purple);
   color: var(--forest);
   font:
-    600 37px "Space Grotesk",
+    600 37px "Be Vietnam Pro",
     sans-serif;
   flex: none;
 }
