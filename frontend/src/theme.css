@@ -1,0 +1,735 @@
+/*
+  Giao diện: nền Sand Beige, khối nội dung Forest Green, nút/chức năng Electric Purple.
+  File này nạp SAU styles.css nên ghi đè các màu cũ; đổi bảng màu chỉ cần sửa biến ở :root.
+*/
+:root {
+  --sand: #e9dfc8;
+  --sand-soft: #f1e9d6;
+  --sand-line: #d3c6a6;
+  --sand-ink: #2a2a22;
+  --forest: #1f4d3a;
+  --forest-deep: #183d2e;
+  --forest-line: #35705a;
+  --on-forest: #f3eedc;
+  --on-forest-muted: #bcd0c4;
+  --purple: #7c2cf0;
+  --purple-hover: #6414d6;
+  --purple-soft: #c9a8ff;
+  --good: #8ff0b6;
+  --bad: #ffac9b;
+  --warn: #ffd78a;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: var(--sand-ink);
+  background: var(--sand);
+}
+body,
+.shell {
+  background: var(--sand);
+}
+.sidebar {
+  background: var(--sand-soft);
+  border-right-color: var(--sand-line);
+}
+.topbar {
+  background: #e9dfc8ee;
+  border-bottom-color: var(--sand-line);
+}
+.page-footer {
+  border-top-color: var(--sand-line);
+  color: #6e6a58;
+}
+.brand-sub,
+.side-label,
+.crumb,
+.user-mini-copy span {
+  color: #6e6a58;
+}
+.nav-item {
+  color: #3c3b30;
+}
+.nav-item:hover {
+  background: #e4d9bd;
+}
+.nav-item.active {
+  background: var(--forest);
+  color: var(--on-forest);
+}
+.nav-item.active svg {
+  color: var(--purple-soft);
+}
+.nav-count {
+  background: var(--purple);
+}
+
+/* ---- Khối nền trắng cũ -> Forest Green ---- */
+.panel,
+.stat-card,
+.section-card,
+.student-course,
+.year-gpa-card,
+.transcript-semester,
+.modal,
+.week-day,
+.tl-day,
+.chart-card,
+.kpi-tile {
+  background: var(--forest);
+  color: var(--on-forest);
+  border-color: var(--forest-line);
+}
+.panel-head,
+.toolbar {
+  border-bottom-color: var(--forest-line);
+}
+.welcome-band,
+.transcript-hero {
+  background: var(--forest-deep);
+}
+.panel
+  :is(
+    p,
+    span,
+    small,
+    td,
+    th,
+    h2,
+    h3,
+    h4,
+    b,
+    strong,
+    label,
+    div,
+    summary,
+    li,
+    dt,
+    dd
+  ),
+.stat-card :is(p, span, small, b, div),
+.section-card :is(p, span, small, b, div, h3),
+.student-course :is(p, span, small, b, div, h3),
+.year-gpa-card :is(span, small, b),
+.transcript-semester :is(p, span, small, td, th, b, div, summary),
+.modal :is(p, span, small, td, th, h2, h3, b, strong, label, div),
+.week-day :is(span, small, b, h4, div, header),
+.tl-day :is(span, small, b, h4, div),
+.chart-card :is(span, small, b, div, h3),
+.kpi-tile :is(span, small, b) {
+  color: inherit;
+}
+.stat-card .stat-label,
+.stat-card .stat-icon,
+.student-course .section-code,
+.section-card .section-code,
+.panel .eyebrow,
+.modal .eyebrow {
+  color: var(--on-forest-muted) !important;
+}
+.eyebrow {
+  color: #5b5640;
+}
+.welcome-band .eyebrow,
+.transcript-hero .eyebrow {
+  color: var(--on-forest-muted) !important;
+}
+.muted,
+.panel-head p,
+.panel small,
+.student-course p,
+.section-card p,
+.week-day small,
+.schedule-card small,
+.schedule-card > span,
+.semester-select span,
+.planner-caption span {
+  color: var(--on-forest-muted) !important;
+}
+.text-green {
+  color: #1f6a4a;
+}
+.danger-text {
+  color: #a8412c;
+}
+.panel .text-green,
+.modal .text-green,
+.transcript-semester .text-green {
+  color: var(--good) !important;
+}
+.panel .danger-text,
+.modal .danger-text,
+.transcript-semester .danger-text {
+  color: var(--bad) !important;
+}
+.state-active {
+  color: var(--good);
+}
+.state-inactive {
+  color: var(--bad);
+}
+
+/* bảng */
+thead {
+  background: var(--forest-deep);
+}
+th {
+  color: var(--on-forest-muted) !important;
+  border-bottom-color: var(--forest-line);
+}
+td {
+  border-bottom-color: #2d634f;
+}
+tbody tr:hover {
+  background: #265a45;
+}
+.week-day > header,
+.transcript-semester summary {
+  background: var(--forest-deep);
+}
+.schedule-card {
+  border-top-color: var(--forest-line);
+}
+.schedule-card h4,
+.student-course h3,
+.section-card h3 {
+  color: var(--on-forest) !important;
+}
+.schedule-room b {
+  color: var(--purple-soft) !important;
+}
+
+/* ô nhập, chọn: giữ nền sáng cho dễ đọc */
+input,
+select,
+textarea {
+  color: #1d1d1a;
+}
+.toolbar-select,
+.semester-select select,
+.warning-form select,
+.attendance-person select {
+  background: #fffaf0;
+  border-color: var(--sand-line);
+  color: #1d1d1a;
+}
+.panel .field label,
+.modal .field label {
+  color: var(--on-forest);
+}
+
+/* ---- Nút và chức năng: Electric Purple ---- */
+.button-primary {
+  background: var(--purple);
+  color: #fff;
+}
+.button-primary:hover {
+  background: var(--purple-hover);
+}
+.button-outline {
+  background: transparent;
+  border-color: var(--purple-soft);
+  color: var(--purple-soft);
+}
+.panel .button-outline,
+.modal .button-outline {
+  color: #e8d9ff;
+}
+.button-outline:hover {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+}
+.button-quiet {
+  color: inherit;
+}
+.text-action {
+  color: var(--purple-soft);
+}
+.text-action:hover {
+  color: #fff;
+}
+.filter-pills button {
+  background: transparent;
+  color: var(--on-forest);
+  border-color: var(--forest-line);
+}
+.filter-pills button.active {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+}
+.stat-alert .stat-icon {
+  color: var(--warn) !important;
+}
+a {
+  color: var(--purple);
+}
+
+/* ---- Màn hình sinh viên: thông tin lịch học trên thẻ lớp ---- */
+.course-schedule {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 2px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ffffff14;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.course-schedule b {
+  color: var(--purple-soft) !important;
+  font-weight: 600;
+}
+.course-schedule em {
+  font-style: normal;
+  color: var(--on-forest-muted) !important;
+}
+
+/* ---- Thời khóa biểu ---- */
+.planner-block-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 4px 0 12px;
+  padding: 0 20px;
+}
+.planner-block-title h4 {
+  margin: 0;
+  font:
+    500 16px "Space Grotesk",
+    sans-serif;
+}
+.planner-block-title span {
+  font-size: 13px;
+  color: var(--on-forest-muted) !important;
+}
+.week-scroll {
+  overflow-x: auto;
+  padding: 0 20px 18px;
+}
+.week-scroll .week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(210px, 1fr));
+  gap: 12px;
+  min-width: 1500px;
+}
+.week-scroll .week-day > header b {
+  font-size: 15px;
+}
+.week-scroll .schedule-time {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--on-forest);
+}
+.week-scroll .schedule-card h4 {
+  font-size: 15px;
+}
+.week-scroll .schedule-card {
+  font-size: 13px;
+  gap: 6px;
+}
+.tl-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0 20px 12px;
+  font-size: 13px;
+  color: var(--on-forest-muted);
+}
+.tl-legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+.tl-scroll {
+  overflow-x: auto;
+  padding: 0 20px 20px;
+  scroll-behavior: smooth;
+}
+.tl-track {
+  display: flex;
+  gap: 10px;
+  min-width: max-content;
+}
+.tl-day {
+  flex: none;
+  width: 190px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--forest-deep);
+}
+.tl-day.empty {
+  width: 74px;
+}
+.tl-day > header {
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #153629;
+  font-size: 13px;
+}
+.tl-day > header b {
+  font-size: 14px;
+}
+.tl-day > header span {
+  font-size: 12px;
+  color: var(--on-forest-muted) !important;
+}
+.tl-day.today {
+  outline: 2px solid var(--purple);
+  outline-offset: 0;
+}
+.tl-day.today > header {
+  background: var(--purple);
+}
+.tl-day.today > header span {
+  color: #efe3ff !important;
+}
+.tl-month {
+  flex: none;
+  align-self: stretch;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font:
+    600 13px Inter,
+    sans-serif;
+  letter-spacing: 0.5px;
+  color: #5b5640;
+  padding: 4px 2px;
+}
+.tl-event {
+  padding: 10px;
+  border-top: 1px solid var(--forest-line);
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.tl-event .tl-time {
+  font-weight: 700;
+  font-size: 14px;
+}
+.tl-event b.tl-name {
+  font-size: 14px;
+  line-height: 1.3;
+}
+.tl-event .tl-place {
+  color: var(--purple-soft) !important;
+  font-weight: 600;
+}
+.tl-event small {
+  color: var(--on-forest-muted) !important;
+}
+.tl-tag {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px !important;
+  font-weight: 600;
+}
+.tl-event.done {
+  opacity: 0.6;
+}
+.tl-event.done .tl-tag {
+  background: #ffffff22;
+  color: var(--on-forest-muted) !important;
+}
+.tl-event.upcoming .tl-tag {
+  background: var(--purple);
+  color: #fff !important;
+}
+.tl-none {
+  padding: 10px;
+  font-size: 12px;
+  color: var(--on-forest-muted) !important;
+}
+
+/* ---- Lịch thi, điểm thi ---- */
+.chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.chip-soon {
+  background: var(--purple);
+  color: #fff !important;
+}
+.chip-done {
+  background: #ffffff22;
+  color: var(--on-forest) !important;
+}
+.chip-none {
+  background: #ffd78a33;
+  color: var(--warn) !important;
+}
+.score-big {
+  font:
+    600 16px "Space Grotesk",
+    sans-serif;
+}
+
+/* ---- Bảng điểm: dashboard theo năm ---- */
+.year-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.year-tabs button {
+  border: 1px solid var(--forest);
+  background: transparent;
+  color: var(--forest);
+  border-radius: 99px;
+  padding: 9px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  display: grid;
+  text-align: left;
+  gap: 1px;
+}
+.year-tabs button small {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+.year-tabs button.active {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+}
+.year-tabs button.nodata {
+  opacity: 0.55;
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 15px;
+}
+.kpi-tile {
+  border: 1px solid var(--forest-line);
+  border-radius: 8px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 4px;
+}
+.kpi-tile span {
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  color: var(--on-forest-muted) !important;
+}
+.kpi-tile b {
+  font:
+    500 30px "Space Grotesk",
+    sans-serif;
+}
+.kpi-tile small {
+  font-size: 12px;
+  color: var(--on-forest-muted) !important;
+}
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 15px;
+}
+.chart-card {
+  border: 1px solid var(--forest-line);
+  border-radius: 8px;
+  padding: 18px 20px;
+}
+.chart-card h3 {
+  margin: 0 0 4px;
+  font:
+    500 16px "Space Grotesk",
+    sans-serif;
+}
+.chart-card p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--on-forest-muted) !important;
+}
+.chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.chart-svg text {
+  fill: var(--on-forest-muted);
+  font:
+    12px Inter,
+    sans-serif;
+}
+.chart-svg .bar {
+  fill: var(--purple-soft);
+}
+.chart-svg .bar.bad {
+  fill: #ff9c86;
+}
+.chart-svg .bar.nodata {
+  fill: #ffffff22;
+}
+.chart-svg .grid {
+  stroke: #ffffff26;
+  stroke-width: 1;
+}
+.chart-svg .line {
+  fill: none;
+  stroke: var(--purple-soft);
+  stroke-width: 3;
+}
+.chart-svg .dot {
+  fill: #fff;
+  stroke: var(--purple);
+  stroke-width: 3;
+}
+.chart-svg .val {
+  fill: var(--on-forest);
+  font-weight: 600;
+}
+.chart-empty {
+  padding: 30px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--on-forest-muted);
+}
+
+@media (max-width: 900px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Nhãn mức rủi ro: giữ màu riêng (nền sáng, chữ đậm) trong mọi khối xanh */
+:root .risk-badge.risk-low,
+:root .risk-badge.risk-low * {
+  color: #1f6a4a !important;
+}
+:root .risk-badge.risk-medium,
+:root .risk-badge.risk-medium * {
+  color: #8a5d12 !important;
+}
+:root .risk-badge.risk-high,
+:root .risk-badge.risk-high * {
+  color: #a8412c !important;
+}
+:root .risk-badge.risk-none,
+:root .risk-badge.risk-none * {
+  color: #55555e !important;
+}
+.risk-badge.risk-none {
+  background: #f1ecdc;
+}
+.schedule-room span {
+  color: var(--on-forest) !important;
+}
+
+/* Ô thống kê của Admin */
+.admin-stat {
+  background: var(--forest-deep) !important;
+}
+:root .risk-stat-low,
+:root .risk-stat-low * {
+  color: #1f6a4a !important;
+}
+:root .risk-stat-medium,
+:root .risk-stat-medium * {
+  color: #8a5d12 !important;
+}
+:root .risk-stat-high,
+:root .risk-stat-high * {
+  color: #a8412c !important;
+}
+:root .risk-stat-none,
+:root .risk-stat-none * {
+  color: #55555e !important;
+}
+
+.year-trend :is(summary, b, span, small, div, p, td, th) {
+  color: inherit;
+}
+.today {
+  color: #4a4636;
+}
+
+/* Phần tử nền sáng nằm trong khối xanh: ép chữ tối để đọc được */
+.file-drop,
+.file-drop * {
+  color: #2a2a22 !important;
+}
+.active-label,
+.active-label * {
+  color: #1f6a4a !important;
+}
+.year-trend :is(summary, b, span, small, div, p) {
+  color: inherit !important;
+}
+
+.section-code,
+.subtle-count {
+  color: #5b5640;
+}
+.tabbar {
+  border-bottom-color: var(--sand-line);
+}
+.tabbar button {
+  color: #4a4636;
+}
+.tabbar button.tab-active {
+  border-color: var(--purple);
+  color: var(--purple);
+}
+.tabbar-in-panel {
+  background: var(--forest);
+  border-color: var(--forest-line);
+}
+.tabbar-in-panel button {
+  color: var(--on-forest-muted);
+}
+.tabbar-in-panel button.tab-active {
+  color: #fff;
+  border-color: var(--purple-soft);
+}
+.detail-banner {
+  background: var(--forest);
+  color: var(--on-forest);
+}
+.detail-banner :is(p, span, h2, b, small) {
+  color: inherit;
+}
+.detail-banner-meta span {
+  background: #ffffff1a;
+  border-color: var(--forest-line);
+}
+.session-row {
+  background: transparent;
+  border-bottom-color: var(--forest-line);
+  color: var(--on-forest);
+}
+.session-row :is(span, small, b) {
+  color: inherit !important;
+}
+.session-row small {
+  color: var(--on-forest-muted) !important;
+}
+.session-selected {
+  background: var(--purple);
+}
+.session-selected small {
+  color: #efe3ff !important;
+}
+.subtle-count + *,
+.section-title-row p {
+  color: #4a4636;
+}
+.session-row .session-number {
+  color: #2a2a22 !important;
+}
