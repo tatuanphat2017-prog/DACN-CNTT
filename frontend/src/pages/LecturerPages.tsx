@@ -876,6 +876,7 @@ export function Attendance({
     data: sessions,
     busy,
     error,
+    load: reloadSessions,
   } = useLoad<Row[]>(`/sections/${section.id}/attendance`, session.accessToken);
   const [selected, setSelected] = useState(1);
   const [sheet, setSheet] = useState<Row | null>(null),
@@ -903,6 +904,15 @@ export function Attendance({
           }
         : s,
     );
+  const markAll = () =>
+    setSheet((s) =>
+      s
+        ? {
+            ...s,
+            entries: s.entries.map((r: Row) => ({ ...r, status: "Present" })),
+          }
+        : s,
+    );
   const save = async () => {
     if (!sheet?.entries) return;
     try {
@@ -918,6 +928,7 @@ export function Attendance({
         }),
       );
       notice("Đã lưu điểm danh và cập nhật điểm chuyên cần");
+      reloadSessions();
     } catch (e) {
       notice((e as Error).message);
     }
@@ -972,6 +983,11 @@ export function Attendance({
               onChange={(e) => setDateVal(e.target.value)}
             />
           </label>
+          {role === "Lecturer" && (
+            <Button kind="outline" onClick={markAll}>
+              <Check size={15} /> Tất cả có mặt
+            </Button>
+          )}
           <div className="legend">
             <span className="legend-present">Có mặt</span>
             <span className="legend-absent">Vắng</span>
@@ -1032,10 +1048,63 @@ export function Grades({
     session.accessToken,
   );
   const [rows, setRows] = useState<Row[]>([]);
+  const [absence, setAbsence] = useState<{
+    name: string;
+    items: Row[] | null;
+    error: string;
+  } | null>(null);
   useEffect(() => {
     if (data?.rows) setRows(data.rows);
   }, [data]);
   const editable = session.user.role === "Lecturer";
+  // Các buổi sinh viên không có mặt (vắng, trễ, có phép), lấy từ phiếu điểm danh từng buổi đã diễn ra
+  const openAbsence = async (row: Row) => {
+    setAbsence({
+      name: `${row.fullName} (${row.studentCode})`,
+      items: null,
+      error: "",
+    });
+    try {
+      const sessions = await request<Row[]>(
+        `/sections/${section.id}/attendance`,
+        session.accessToken,
+      );
+      const held = sessions.filter((x) => x.date);
+      const sheets = await Promise.all(
+        held.map((x) =>
+          request<Row>(
+            `/sections/${section.id}/attendance/${x.sessionNo}`,
+            session.accessToken,
+          ),
+        ),
+      );
+      const items = sheets
+        .map((sheet, i) => ({
+          sessionNo: held[i].sessionNo,
+          date: held[i].date,
+          status: sheet.entries?.find(
+            (e: Row) => e.enrollmentId === row.enrollmentId,
+          )?.status,
+        }))
+        .filter((x) => x.status && x.status !== "Present");
+      setAbsence({
+        name: `${row.fullName} (${row.studentCode})`,
+        items,
+        error: "",
+      });
+    } catch (e) {
+      setAbsence({
+        name: `${row.fullName} (${row.studentCode})`,
+        items: [],
+        error: (e as Error).message,
+      });
+    }
+  };
+  const statusLabel: Record<string, string> = {
+    Absent: "Vắng",
+    Late: "Đi trễ",
+    Excused: "Có phép",
+  };
   const update = (id: number, key: string, v: string) =>
     setRows((r) =>
       r.map((x) =>
@@ -1081,64 +1150,119 @@ export function Grades({
       num(v)
     );
   return (
-    <Panel
-      title="Bảng điểm"
-      description="Điểm chuyên cần, tổng kết và kết quả được hệ thống tự tính."
-      action={editable ? <Button onClick={save}>Lưu thay đổi</Button> : null}
-    >
-      {busy ? (
-        <Loading />
-      ) : error ? (
-        <ErrorBox message={error} />
-      ) : (
-        <Table
-          rows={rows}
-          columns={[
-            { key: "studentCode", label: "MSSV" },
-            { key: "fullName", label: "HỌ VÀ TÊN" },
-            { key: "absentCount", label: "VẮNG" },
-            {
-              key: "attendanceScore",
-              label: "CHUYÊN CẦN",
-              // Điểm chuyên cần luôn tự tính từ điểm danh nên chỉ xem, không nhập tay
-              render: (v: any) => num(v),
-            },
-            {
-              key: "assignmentScore",
-              label: "BÀI TẬP",
-              render: field("assignmentScore"),
-            },
-            {
-              key: "midtermScore",
-              label: "GIỮA KỲ",
-              render: field("midtermScore"),
-            },
-            {
-              key: "finalScore",
-              label: "CUỐI KỲ",
-              render: field("finalScore"),
-            },
-            {
-              key: "totalScore",
-              label: "TỔNG KẾT",
-              render: (v) => <b>{num(v)}</b>,
-            },
-            {
-              key: "isPassed",
-              label: "KẾT QUẢ",
-              render: (v) =>
-                v == null ? (
-                  "Chưa đủ điểm"
-                ) : (
-                  <span className={v ? "text-green" : "danger-text"}>
-                    {v ? "Đạt" : "Chưa đạt"}
-                  </span>
-                ),
-            },
-          ]}
-        />
+    <>
+      <Panel
+        title="Bảng điểm"
+        description="Điểm chuyên cần, tổng kết và kết quả được hệ thống tự tính."
+        action={editable ? <Button onClick={save}>Lưu thay đổi</Button> : null}
+      >
+        {busy ? (
+          <Loading />
+        ) : error ? (
+          <ErrorBox message={error} />
+        ) : (
+          <Table
+            rows={rows}
+            columns={[
+              { key: "studentCode", label: "MSSV" },
+              { key: "fullName", label: "HỌ VÀ TÊN" },
+              {
+                key: "absentCount",
+                label: "VẮNG",
+                render: (v: number, r: Row) =>
+                  v > 0 ? (
+                    <button
+                      className="text-action"
+                      title="Xem các buổi vắng"
+                      onClick={() => openAbsence(r)}
+                    >
+                      {v} buổi
+                    </button>
+                  ) : (
+                    "0"
+                  ),
+              },
+              {
+                key: "attendanceScore",
+                label: "CHUYÊN CẦN",
+                // Điểm chuyên cần luôn tự tính từ điểm danh nên chỉ xem, không nhập tay
+                render: (v: any) => num(v),
+              },
+              {
+                key: "assignmentScore",
+                label: "BÀI TẬP",
+                render: field("assignmentScore"),
+              },
+              {
+                key: "midtermScore",
+                label: "GIỮA KỲ",
+                render: field("midtermScore"),
+              },
+              {
+                key: "finalScore",
+                label: "CUỐI KỲ",
+                render: field("finalScore"),
+              },
+              {
+                key: "totalScore",
+                label: "TỔNG KẾT",
+                render: (v) => <b>{num(v)}</b>,
+              },
+              {
+                key: "isPassed",
+                label: "KẾT QUẢ",
+                render: (v) =>
+                  v == null ? (
+                    "Chưa đủ điểm"
+                  ) : (
+                    <span className={v ? "text-green" : "danger-text"}>
+                      {v ? "Đạt" : "Chưa đạt"}
+                    </span>
+                  ),
+              },
+            ]}
+          />
+        )}
+      </Panel>
+      {absence && (
+        <Modal
+          title={`Buổi vắng · ${absence.name}`}
+          close={() => setAbsence(null)}
+        >
+          {absence.items === null ? (
+            <Loading />
+          ) : absence.error ? (
+            <ErrorBox message={absence.error} />
+          ) : !absence.items.length ? (
+            <Empty
+              title="Không có buổi nào"
+              text="Sinh viên có mặt đủ các buổi đã điểm danh."
+            />
+          ) : (
+            <Table
+              rows={absence.items}
+              columns={[
+                {
+                  key: "sessionNo",
+                  label: "BUỔI",
+                  render: (v: number) => `Buổi ${v}`,
+                },
+                { key: "date", label: "NGÀY", render: (v: string) => date(v) },
+                {
+                  key: "status",
+                  label: "TRẠNG THÁI",
+                  render: (v: string) => (
+                    <span className={v === "Absent" ? "danger-text" : ""}>
+                      {statusLabel[v] ?? v}
+                    </span>
+                  ),
+                },
+              ]}
+            />
+          )}
+        </Modal>
       )}
-    </Panel>
+    </>
   );
 }
 

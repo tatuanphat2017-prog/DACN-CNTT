@@ -31,6 +31,7 @@ import {
 } from "./components/shared";
 import { Login, ChangePassword } from "./pages/AuthPages";
 import { ProfilePage } from "./pages/ProfilePage";
+import { LecturerDashboard } from "./pages/LecturerDashboard";
 import {
   StudentDashboard,
   MySections,
@@ -241,7 +242,18 @@ export default function App() {
             <Menu />
           </button>
           <div className="crumb">
-            Không gian học tập <ChevronRight size={14} />{" "}
+            <button
+              className="crumb-link"
+              title="Về trang chính"
+              onClick={() => {
+                setNav("overview");
+                setSection(null);
+                setMobile(false);
+              }}
+            >
+              Không gian học tập
+            </button>{" "}
+            <ChevronRight size={14} />{" "}
             <strong>{section ? "Lớp học phần" : pageTitle}</strong>
           </div>
           <div className="top-actions">
@@ -416,48 +428,5 @@ function Dashboard({
   const role = session.user.role;
   if (role === "Student") return <StudentDashboard session={session} />;
   if (role === "Admin") return <AdminOverview session={session} />;
-  const {
-    data: sections,
-    error,
-    busy,
-  } = useLoad<Row[]>("/sections?page=1&pageSize=100", session.accessToken);
-  return (
-    <>
-      <div className="welcome-band">
-        <div>
-          <div className="eyebrow light">TỔNG QUAN HỌC VỤ</div>
-          <h2>Chào mừng trở lại</h2>
-          <p>
-            Chọn một lớp để điểm danh, cập nhật kết quả và hỗ trợ sinh viên.
-          </p>
-        </div>
-        <div className="welcome-icon">
-          <Activity size={28} />
-        </div>
-      </div>
-      <div className="section-title-row">
-        <div>
-          <div className="eyebrow">KHÔNG GIAN ĐÀO TẠO</div>
-          <h2>Lớp đang giảng dạy</h2>
-        </div>
-        <span className="subtle-count">{sections?.length || 0} LỚP</span>
-      </div>
-      <div className="section-grid">
-        {busy ? (
-          <Loading />
-        ) : error ? (
-          <ErrorBox message={error} />
-        ) : sections?.length ? (
-          sections.map((s) => (
-            <SectionCard key={s.id} s={s} onClick={() => onSection(s)} />
-          ))
-        ) : (
-          <Empty
-            title="Chưa có lớp học phần"
-            text="Khi lớp học phần được tạo, danh sách sẽ xuất hiện ở đây."
-          />
-        )}
-      </div>
-    </>
-  );
+  return <LecturerDashboard session={session} onSection={onSection} />;
 }
