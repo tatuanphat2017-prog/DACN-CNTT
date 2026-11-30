@@ -49,11 +49,16 @@ export function UsersPage({
     "/users?page=1&pageSize=100",
     session.accessToken,
   );
-  const users = Array.isArray(data) ? data : data?.items || [];
+  const users = (Array.isArray(data) ? data : data?.items || []).filter(
+    (u: Row) => u.role !== "Admin",
+  );
   const [query, setQuery] = useState(""),
     [role, setRole] = useState(""),
     [edit, setEdit] = useState<Row | null | false>(false);
   const [detail, setDetail] = useState<Row | null>(null);
+  const countRole = (r: string) =>
+    users.filter((u: Row) => u.role === r).length;
+  const locked = users.filter((u: Row) => !u.isActive).length;
   const rows = users.filter(
     (u: Row) =>
       (!role || u.role === role) &&
@@ -70,6 +75,23 @@ export function UsersPage({
   };
   return (
     <>
+      <div className="user-stats">
+        <Stat
+          label="TỔNG TÀI KHOẢN"
+          value={busy ? "—" : users.length}
+          icon={<Users />}
+        />
+        <Stat
+          label="GIẢNG VIÊN"
+          value={busy ? "—" : countRole("Lecturer")}
+          icon={<BookOpen />}
+        />
+        <Stat
+          label="SINH VIÊN"
+          value={busy ? "—" : countRole("Student")}
+          icon={<GraduationCap />}
+        />
+      </div>
       <Panel
         title="Tài khoản người dùng"
         description="Quản lý quyền truy cập, hồ sơ và trạng thái tài khoản."
@@ -90,10 +112,13 @@ export function UsersPage({
             onChange={(e) => setRole(e.target.value)}
           >
             <option value="">Tất cả vai trò</option>
-            <option value="Admin">Quản trị viên</option>
             <option value="Lecturer">Giảng viên</option>
             <option value="Student">Sinh viên</option>
           </select>
+          <span className="toolbar-count">
+            Hiển thị {rows.length}/{users.length} tài khoản
+            {locked > 0 ? ` · ${locked} đã khóa` : ""}
+          </span>
         </div>
         {busy ? (
           <Loading />
@@ -275,7 +300,6 @@ export function UserForm({
               >
                 <option value="Student">Sinh viên</option>
                 <option value="Lecturer">Giảng viên</option>
-                <option value="Admin">Quản trị viên</option>
               </select>
             </Field>
           )}
@@ -399,7 +423,50 @@ export function UserDetail({
 }) {
   const [reset, setReset] = useState(false),
     [password, setPassword] = useState(""),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [working, setWorking] = useState(false);
+  // Khóa hoặc mở khóa: giữ nguyên dữ liệu, chỉ đổi trạng thái đăng nhập
+  const toggleActive = async () => {
+    setWorking(true);
+    setError("");
+    try {
+      await request(
+        `/users/${user.id}`,
+        session.accessToken,
+        send("PUT", {
+          fullName: user.fullName,
+          email: user.email,
+          isActive: !user.isActive,
+        }),
+      );
+      notice(user.isActive ? "Đã khóa tài khoản" : "Đã mở khóa tài khoản");
+      reload();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setWorking(false);
+    }
+  };
+  // Chỉ xóa được tài khoản chưa có dữ liệu học tập; tài khoản đã có dữ liệu thì khóa
+  const remove = async () => {
+    if (
+      !window.confirm(
+        `Xóa tài khoản ${user.username} (${user.fullName})? Thao tác này không thể hoàn tác.`,
+      )
+    )
+      return;
+    setWorking(true);
+    setError("");
+    try {
+      await request(`/users/${user.id}`, session.accessToken, send("DELETE"));
+      notice("Đã xóa tài khoản");
+      reload();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setWorking(false);
+    }
+  };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -464,12 +531,21 @@ export function UserDetail({
           </div>
         </form>
       ) : (
-        <div className="modal-actions">
-          <Button kind="outline" onClick={close}>
-            Đóng
-          </Button>
-          <Button onClick={() => setReset(true)}>Đặt lại mật khẩu</Button>
-        </div>
+        <>
+          {error && <ErrorBox message={error} />}
+          <div className="modal-actions">
+            <Button kind="outline" onClick={close}>
+              Đóng
+            </Button>
+            <Button kind="danger" disabled={working} onClick={remove}>
+              Xóa tài khoản
+            </Button>
+            <Button kind="outline" disabled={working} onClick={toggleActive}>
+              {user.isActive ? "Khóa tài khoản" : "Mở khóa"}
+            </Button>
+            <Button onClick={() => setReset(true)}>Đặt lại mật khẩu</Button>
+          </div>
+        </>
       )}
     </Modal>
   );

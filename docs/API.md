@@ -2,7 +2,7 @@
 
 > File này sinh tự động từ `docs/api/openapi.json` bằng `docs/tools/gen_api_doc.py`. Chi tiết dữ liệu gửi/nhận xem trên Swagger (`/swagger`) của backend.
 
-**67 endpoint**, tất cả đã có logic thật (dùng dữ liệu trong database).
+**68 endpoint**, tất cả đã có logic thật (dùng dữ liệu trong database).
 
 ## Quy ước chung
 
@@ -31,6 +31,7 @@
 | `GET` | `/api/users/{id}` | Admin | Chi tiết một người dùng, kèm hồ sơ sinh viên hoặc giảng viên. |
 | `PUT` | `/api/users/{id}` | Admin | Sửa thông tin. Muốn khóa tài khoản thì đặt IsActive = false (không xóa dòng dữ liệu để giữ lịch sử). Không tự khóa chính mình và không khóa admin cuối cùng. Username không đổi được. |
 | `POST` | `/api/users/{id}/reset-password` | Admin | Đặt lại mật khẩu cho người dùng (Admin đặt mật khẩu mới thay họ). |
+| `DELETE` | `/api/users/{id}` | Admin | Xóa tài khoản giảng viên hoặc sinh viên chưa có dữ liệu học tập (tạo nhầm, tạo thử). Sinh viên đã đăng ký lớp, giảng viên đã có lớp hoặc đã gửi cảnh báo trả 409 (hãy khóa tài khoản thay vì xóa). Không xóa chính mình hoặc tài khoản quản trị (400). |
 
 ## Quản trị: sinh viên, giảng viên
 
