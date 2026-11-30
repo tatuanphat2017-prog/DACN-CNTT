@@ -44,8 +44,21 @@ check("48 lớp học phần", 48, all_sections["totalItems"])
 by_sem = Counter(s["semesterName"] for s in all_sections["items"])
 check("Mỗi học kỳ 16 lớp", {16}, set(by_sem.values()))
 sizes = [s["studentCount"] for s in all_sections["items"]]
-check("Sĩ số mỗi lớp từ 20 đến 60 sinh viên", True, all(20 <= n <= 60 for n in sizes))
-check("Tổng đăng ký = 1800 (120 SV × 5 môn × 3 kỳ)", 1800, sum(sizes))
+check("Sĩ số mỗi lớp đúng 40 sinh viên", {40}, set(sizes))
+check("Tổng đăng ký = 1920 (48 lớp × 40 sinh viên)", 1920, sum(sizes))
+
+print("== Sinh viên mỗi lớp xếp liên tiếp, không bỏ số ==")
+starts = Counter()
+contiguous = True
+for sec in all_sections["items"]:
+    codes = [x["studentCode"] for x in call("GET", f"/sections/{sec['id']}/students", token=admin)[1]]
+    nums = [int(c[2:]) for c in codes]
+    contiguous &= nums == list(range(nums[0], nums[0] + 40)) and nums[0] in (1, 41, 81)
+    starts[nums[0]] += 1
+check("Mọi lớp gồm 40 mã liên tiếp bắt đầu từ SV001, SV041 hoặc SV081", True, contiguous)
+check("Mỗi nhóm có 16 lớp (48 lớp chia đều 3 nhóm)", {1: 16, 41: 16, 81: 16}, dict(starts))
+classes = Counter(u["className"] for u in call("GET", "/students?pageSize=100&page=1", token=admin)[1]["items"]) + Counter(u["className"] for u in call("GET", "/students?pageSize=100&page=2", token=admin)[1]["items"])
+check("3 lớp sinh hoạt, mỗi lớp 40 sinh viên", {"CNTT2023A": 40, "CNTT2024A": 40, "CNTT2025A": 40}, dict(classes))
 
 print("== Phân quyền theo giảng viên ==")
 mine = call("GET", "/sections?pageSize=100", token=gv1)[1]["items"]
@@ -94,7 +107,7 @@ for s in all_sections["items"]:
 fail = sum(1 for r in results if r["isPassed"] is False)
 rate = fail / len(results)
 print(f"       {len(results)} kết quả, rớt {fail} ({rate:.1%})")
-check("Tổng 1200 kết quả đã kết thúc", 1200, len(results))
+check("Tổng 1280 kết quả đã kết thúc (2 kỳ × 640)", 1280, len(results))
 check("Tỷ lệ rớt thực tế 10–25%", True, 0.10 <= rate <= 0.25)
 low = [r for r in results if r["absentCount"] == 0]
 high = [r for r in results if r["absentCount"] >= 4]
@@ -117,11 +130,11 @@ check("Điểm tổng khớp công thức trọng số cho 100% kết quả", le
 
 print("== Cổng sinh viên ==")
 mine_sv = call("GET", "/students/me/sections", token=sv1)[1]
-check("SV001 học 15 lớp (3 kỳ × 5 môn)", 15, len(mine_sv))
+check("SV001 học 16 lớp (đủ 16 môn qua 3 kỳ: 6 + 5 + 5)", 16, len(mine_sv))
 check("SV001: 5 lớp học kỳ hiện tại chưa có điểm tổng", 5, sum(1 for x in mine_sv if x["semesterName"] == cur["name"] and x["totalScore"] is None))
-check("SV001: 10 lớp đã kết thúc có điểm tổng", 10, sum(1 for x in mine_sv if x["semesterName"] != cur["name"] and x["totalScore"] is not None))
+check("SV001: 11 lớp đã kết thúc có điểm tổng", 11, sum(1 for x in mine_sv if x["semesterName"] != cur["name"] and x["totalScore"] is not None))
 sections_sv90 = call("GET", "/students/me/sections", token=sv90)[1]
-check("SV090 (khóa 2025) cũng học 15 lớp", 15, len(sections_sv90))
+check("SV090 (khóa 2025) cũng học 16 lớp", 16, len(sections_sv90))
 d = call("GET", f"/students/me/sections/{mine_sv[0]['sectionId']}", token=sv1)[1]
 check("Chi tiết lớp hiện tại: có 8 buổi điểm danh", 8, len(d["attendance"]))
 check("Tên sinh viên tiếng Việt hiển thị đúng", True, any(ord(c) > 127 for c in call("GET", "/auth/me", token=sv1)[1]["fullName"]))

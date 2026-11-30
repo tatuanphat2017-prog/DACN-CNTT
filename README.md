@@ -75,7 +75,7 @@ dotnet user-secrets set "Seed:AdminPassword" "<giống ADMIN_PASSWORD trong .env
 - Quyền theo dữ liệu: giảng viên chỉ thao tác lớp mình dạy, sinh viên chỉ xem dữ liệu của mình (sai trả **403**). Khóa tài khoản làm token cũ hết hiệu lực ngay.
 - Đăng nhập sai quá **10 lần mỗi phút** từ một IP thì bị chặn tạm (**429**).
 
-**Dữ liệu demo thật** (tự tạo lần chạy đầu khi đặt `DEMO_PASSWORD` trong `.env`): 6 giảng viên, 120 sinh viên, 16 môn, 12 phòng học (3 tòa × 4 lầu), 3 học kỳ (2 kỳ đã kết thúc có đủ điểm và kết quả qua/rớt, 1 kỳ hiện tại đang học giữa kỳ), 48 lớp, 1.800 lượt đăng ký, khoảng 22.800 lượt điểm danh. Dữ liệu sinh bằng mô phỏng cố định (cùng một kết quả mỗi lần), tỷ lệ rớt khoảng 17%. Hai học kỳ đã kết thúc là lịch sử để huấn luyện mô hình ML.
+**Dữ liệu demo thật** (tự tạo lần chạy đầu khi đặt `DEMO_PASSWORD` trong `.env`): 6 giảng viên, 120 sinh viên, 16 môn, 12 phòng học (3 tòa × 4 lầu), 3 học kỳ (2 kỳ đã kết thúc có đủ điểm và kết quả qua/rớt, 1 kỳ hiện tại đang học giữa kỳ), 48 lớp, mỗi lớp đúng 40 sinh viên mã liên tiếp (lớp học nhóm SV001–SV040, SV041–SV080 hoặc SV081–SV120, không bỏ số), 1.920 lượt đăng ký, khoảng 24.300 lượt điểm danh. Mỗi sinh viên học 5–6 môn mỗi học kỳ và đủ 16 môn qua 3 học kỳ. Dữ liệu sinh bằng mô phỏng cố định (cùng một kết quả mỗi lần), tỷ lệ rớt khoảng 15%. Hai học kỳ đã kết thúc là lịch sử để huấn luyện mô hình ML.
 
 | Role | Username | Mật khẩu |
 |---|---|---|
