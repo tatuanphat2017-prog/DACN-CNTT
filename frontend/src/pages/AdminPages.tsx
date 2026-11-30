@@ -58,7 +58,6 @@ export function UsersPage({
   const [detail, setDetail] = useState<Row | null>(null);
   const countRole = (r: string) =>
     users.filter((u: Row) => u.role === r).length;
-  const locked = users.filter((u: Row) => !u.isActive).length;
   const rows = users.filter(
     (u: Row) =>
       (!role || u.role === role) &&
@@ -115,10 +114,7 @@ export function UsersPage({
             <option value="Lecturer">Giảng viên</option>
             <option value="Student">Sinh viên</option>
           </select>
-          <span className="toolbar-count">
-            Hiển thị {rows.length}/{users.length} tài khoản
-            {locked > 0 ? ` · ${locked} đã khóa` : ""}
-          </span>
+          <span className="toolbar-count">Đang có {rows.length} tài khoản</span>
         </div>
         {busy ? (
           <Loading />
