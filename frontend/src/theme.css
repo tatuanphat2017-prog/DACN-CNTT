@@ -1086,8 +1086,9 @@ a {
   color: #34332a !important;
 }
 
-/* Nút số buổi vắng trong bảng điểm: nhìn rõ là bấm được */
+/* Ô số buổi vắng: vẫn là con số, bấm vào xem tất cả các buổi */
 .absent-link {
+  min-width: 38px;
   border: 1px solid #ffffff80;
   background: #ffffff1f;
   color: #ffffff !important;
@@ -1095,9 +1096,45 @@ a {
   padding: 3px 12px;
   font-weight: 700;
   text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 .absent-link:hover {
   background: #ffffff;
   color: var(--forest) !important;
+}
+
+/* Cửa sổ điểm danh của một sinh viên */
+.att-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 21px 12px;
+}
+.att-chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.modal .att-chip {
+  color: #1d1d1a !important;
+}
+.att-Present {
+  background: #cdeedd;
+}
+.att-Absent {
+  background: #ffd3c8;
+}
+.att-Late {
+  background: #ffe7ae;
+}
+.att-Excused {
+  background: #d6e2ff;
+}
+.modal .att-Pending {
+  background: #ffffff26;
+  color: var(--on-forest-muted) !important;
 }
