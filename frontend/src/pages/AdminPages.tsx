@@ -114,7 +114,10 @@ export function UsersPage({
             <option value="Lecturer">Giảng viên</option>
             <option value="Student">Sinh viên</option>
           </select>
-          <span className="toolbar-count">Đang có {rows.length} tài khoản</span>
+          <span className="toolbar-count">
+            Đang có {users.length} tài khoản
+            {rows.length !== users.length ? ` · lọc ra ${rows.length}` : ""}
+          </span>
         </div>
         {busy ? (
           <Loading />
