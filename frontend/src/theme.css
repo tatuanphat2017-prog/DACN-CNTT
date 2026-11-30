@@ -12,13 +12,14 @@
   --forest-line: #35705a;
   --on-forest: #f3eedc;
   --on-forest-muted: #bcd0c4;
-  --purple: #7c2cf0;
-  --purple-hover: #6414d6;
-  --purple-soft: #c9a8ff;
+  --purple: #ffffff;
+  --purple-hover: #ece6d2;
+  --purple-soft: #ffffff;
   --good: #8ff0b6;
   --bad: #ffac9b;
   --warn: #ffd78a;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-weight: 500;
   color: var(--sand-ink);
   background: var(--sand);
 }
@@ -131,7 +132,8 @@ body,
 .transcript-hero .eyebrow {
   color: var(--on-forest-muted) !important;
 }
-.muted,
+.panel .muted,
+.modal .muted,
 .panel-head p,
 .panel small,
 .student-course p,
@@ -218,7 +220,7 @@ textarea {
 /* ---- Nút và chức năng: Electric Purple ---- */
 .button-primary {
   background: var(--purple);
-  color: #fff;
+  color: var(--forest);
 }
 .button-primary:hover {
   background: var(--purple-hover);
@@ -230,12 +232,12 @@ textarea {
 }
 .panel .button-outline,
 .modal .button-outline {
-  color: #e8d9ff;
+  color: #ffffff;
 }
 .button-outline:hover {
   background: var(--purple);
   border-color: var(--purple);
-  color: #fff;
+  color: var(--forest);
 }
 .button-quiet {
   color: inherit;
@@ -254,13 +256,13 @@ textarea {
 .filter-pills button.active {
   background: var(--purple);
   border-color: var(--purple);
-  color: #fff;
+  color: var(--forest);
 }
 .stat-alert .stat-icon {
   color: var(--warn) !important;
 }
 a {
-  color: var(--purple);
+  color: var(--forest);
 }
 
 /* ---- Màn hình sinh viên: thông tin lịch học trên thẻ lớp ---- */
@@ -271,12 +273,12 @@ a {
   padding: 10px 12px;
   border-radius: 8px;
   background: #ffffff14;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.45;
 }
 .course-schedule b {
   color: var(--purple-soft) !important;
-  font-weight: 600;
+  font-weight: 700;
 }
 .course-schedule em {
   font-style: normal;
@@ -295,11 +297,11 @@ a {
 .planner-block-title h4 {
   margin: 0;
   font:
-    500 16px "Space Grotesk",
+    600 18px "Space Grotesk",
     sans-serif;
 }
 .planner-block-title span {
-  font-size: 13px;
+  font-size: 15px;
   color: var(--on-forest-muted) !important;
 }
 .week-scroll {
@@ -313,18 +315,18 @@ a {
   min-width: 1500px;
 }
 .week-scroll .week-day > header b {
-  font-size: 15px;
+  font-size: 17px;
 }
 .week-scroll .schedule-time {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 700;
   color: var(--on-forest);
 }
 .week-scroll .schedule-card h4 {
-  font-size: 15px;
+  font-size: 17px;
 }
 .week-scroll .schedule-card {
-  font-size: 13px;
+  font-size: 15px;
   gap: 6px;
 }
 .tl-legend {
@@ -332,7 +334,7 @@ a {
   flex-wrap: wrap;
   gap: 16px;
   padding: 0 20px 12px;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--on-forest-muted);
 }
 .tl-legend i {
@@ -369,13 +371,13 @@ a {
   flex-direction: column;
   gap: 2px;
   background: #153629;
-  font-size: 13px;
+  font-size: 15px;
 }
 .tl-day > header b {
-  font-size: 14px;
+  font-size: 16px;
 }
 .tl-day > header span {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--on-forest-muted) !important;
 }
 .tl-day.today {
@@ -386,7 +388,7 @@ a {
   background: var(--purple);
 }
 .tl-day.today > header span {
-  color: #efe3ff !important;
+  color: var(--forest) !important;
 }
 .tl-month {
   flex: none;
@@ -394,7 +396,7 @@ a {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   font:
-    600 13px Inter,
+    700 15px Inter,
     sans-serif;
   letter-spacing: 0.5px;
   color: #5b5640;
@@ -405,19 +407,19 @@ a {
   border-top: 1px solid var(--forest-line);
   display: grid;
   gap: 4px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .tl-event .tl-time {
   font-weight: 700;
-  font-size: 14px;
+  font-size: 16px;
 }
 .tl-event b.tl-name {
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.3;
 }
 .tl-event .tl-place {
   color: var(--purple-soft) !important;
-  font-weight: 600;
+  font-weight: 700;
 }
 .tl-event small {
   color: var(--on-forest-muted) !important;
@@ -426,8 +428,8 @@ a {
   justify-self: start;
   padding: 2px 8px;
   border-radius: 99px;
-  font-size: 11px !important;
-  font-weight: 600;
+  font-size: 13px !important;
+  font-weight: 700;
 }
 .tl-event.done {
   opacity: 0.6;
@@ -438,11 +440,11 @@ a {
 }
 .tl-event.upcoming .tl-tag {
   background: var(--purple);
-  color: #fff !important;
+  color: var(--forest) !important;
 }
 .tl-none {
   padding: 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--on-forest-muted) !important;
 }
 
@@ -451,13 +453,13 @@ a {
   display: inline-block;
   padding: 3px 10px;
   border-radius: 99px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   white-space: nowrap;
 }
 .chip-soon {
   background: var(--purple);
-  color: #fff !important;
+  color: var(--forest) !important;
 }
 .chip-done {
   background: #ffffff22;
@@ -469,7 +471,7 @@ a {
 }
 .score-big {
   font:
-    600 16px "Space Grotesk",
+    700 18px "Space Grotesk",
     sans-serif;
 }
 
@@ -486,21 +488,21 @@ a {
   color: var(--forest);
   border-radius: 99px;
   padding: 9px 18px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   display: grid;
   text-align: left;
   gap: 1px;
 }
 .year-tabs button small {
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   opacity: 0.8;
 }
 .year-tabs button.active {
   background: var(--purple);
   border-color: var(--purple);
-  color: #fff;
+  color: var(--forest);
 }
 .year-tabs button.nodata {
   opacity: 0.55;
@@ -519,17 +521,17 @@ a {
   gap: 4px;
 }
 .kpi-tile span {
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.6px;
   color: var(--on-forest-muted) !important;
 }
 .kpi-tile b {
   font:
-    500 30px "Space Grotesk",
+    600 35px "Space Grotesk",
     sans-serif;
 }
 .kpi-tile small {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--on-forest-muted) !important;
 }
 .chart-grid {
@@ -546,12 +548,12 @@ a {
 .chart-card h3 {
   margin: 0 0 4px;
   font:
-    500 16px "Space Grotesk",
+    600 18px "Space Grotesk",
     sans-serif;
 }
 .chart-card p {
   margin: 0 0 12px;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--on-forest-muted) !important;
 }
 .chart-svg {
@@ -562,7 +564,7 @@ a {
 .chart-svg text {
   fill: var(--on-forest-muted);
   font:
-    12px Inter,
+    14px Inter,
     sans-serif;
 }
 .chart-svg .bar {
@@ -585,17 +587,17 @@ a {
 }
 .chart-svg .dot {
   fill: #fff;
-  stroke: var(--purple);
+  stroke: var(--forest);
   stroke-width: 3;
 }
 .chart-svg .val {
   fill: var(--on-forest);
-  font-weight: 600;
+  font-weight: 700;
 }
 .chart-empty {
   padding: 30px 0;
   text-align: center;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--on-forest-muted);
 }
 
@@ -656,7 +658,7 @@ a {
 .year-trend :is(summary, b, span, small, div, p, td, th) {
   color: inherit;
 }
-.today {
+.topbar .today {
   color: #4a4636;
 }
 
@@ -724,7 +726,7 @@ a {
   background: var(--purple);
 }
 .session-selected small {
-  color: #efe3ff !important;
+  color: var(--forest) !important;
 }
 .subtle-count + *,
 .section-title-row p {
@@ -738,8 +740,8 @@ a {
 ::selection,
 *::selection {
   background: var(--purple);
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--forest);
+  -webkit-text-fill-color: var(--forest);
 }
 
 /* Dòng vị trí: Tòa - Lầu - Phòng, kế bên là Tiết */
@@ -758,7 +760,7 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--on-forest);
 }
 .place-main span {
@@ -772,8 +774,8 @@ a {
   padding: 3px 10px;
   border-radius: 99px;
   background: var(--purple);
-  color: #fff !important;
-  font-size: 12px;
+  color: var(--forest) !important;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -817,14 +819,14 @@ a {
 }
 .profile-hero h2 {
   font:
-    400 30px "Space Grotesk",
+    500 35px "Space Grotesk",
     sans-serif;
   margin: 6px 0;
 }
 .profile-hero p {
   margin: 0;
   color: var(--on-forest-muted);
-  font-size: 14px;
+  font-size: 16px;
 }
 .profile-hero .eyebrow {
   color: var(--on-forest-muted) !important;
@@ -836,9 +838,9 @@ a {
   display: grid;
   place-items: center;
   background: var(--purple);
-  color: #fff;
+  color: var(--forest);
   font:
-    500 32px "Space Grotesk",
+    600 37px "Space Grotesk",
     sans-serif;
   flex: none;
 }
@@ -856,13 +858,13 @@ a {
   background: #ffffff14;
 }
 .profile-item span {
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.6px;
   color: var(--on-forest-muted) !important;
 }
 .profile-item b {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 700;
 }
 .profile-form {
   display: grid;
@@ -878,7 +880,7 @@ a {
   grid-column: 1 / -1;
 }
 .profile-form .field span {
-  font-size: 13px;
+  font-size: 15px;
   color: var(--on-forest);
 }
 .profile-form input,
@@ -889,7 +891,7 @@ a {
   background: #fffaf0;
   color: #1d1d1a;
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 16px;
   font-family: inherit;
   resize: vertical;
 }
@@ -904,4 +906,88 @@ a {
   .profile-form {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---- Màu trắng thay cho tím: chỉnh các chỗ nằm trên nền Sand Beige ---- */
+.button-primary {
+  border: 1px solid var(--forest);
+}
+.button-outline {
+  border-color: var(--forest);
+  color: var(--forest);
+}
+.panel .button-outline,
+.modal .button-outline {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+.button-outline:hover,
+.panel .button-outline:hover,
+.modal .button-outline:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--forest);
+}
+.text-action {
+  color: var(--forest);
+}
+.panel .text-action,
+.modal .text-action {
+  color: #ffffff;
+}
+.year-tabs button.active {
+  background: #ffffff;
+  border-color: var(--forest);
+  color: var(--forest);
+  box-shadow: 0 0 0 2px var(--forest);
+}
+.tabbar button.tab-active {
+  border-color: var(--forest);
+  color: var(--forest);
+}
+.tabbar-in-panel button.tab-active {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+.nav-count {
+  background: var(--forest);
+  color: #ffffff;
+}
+.period-chip,
+.chip-soon,
+.tl-event.upcoming .tl-tag {
+  border: 1px solid var(--forest);
+}
+
+/* Chữ phụ trên nền Sand Beige (trang đăng nhập) */
+.muted {
+  color: #5b5640;
+}
+.panel .muted,
+.modal .muted,
+.student-course .muted,
+.transcript-semester .muted,
+.tl-day .muted {
+  color: var(--on-forest-muted) !important;
+}
+.login-security,
+.login-side-foot,
+.login-panel .muted,
+.login-form .muted {
+  color: #5b5640 !important;
+}
+.tl-day.today > header,
+.tl-day.today > header * {
+  color: var(--forest) !important;
+}
+.import-hint,
+.import-hint * {
+  color: #2a2a22 !important;
+}
+.empty :is(span, p, small) {
+  color: #5b5640 !important;
+}
+.panel .empty :is(span, p, small),
+.modal .empty :is(span, p, small) {
+  color: var(--on-forest-muted) !important;
 }

@@ -35,7 +35,7 @@ export function Login({ onLogin }: { onLogin: (s: Session) => void }) {
     <div className="login-page">
       <div className="login-visual">
         <div className="login-brand">
-          <span className="brand-mark">D</span> HỌC TẬP
+          HỌC TẬP
         </div>
         <div className="login-feature">
           <div className="eyebrow light">CỔNG HỌC TẬP SỐ</div>

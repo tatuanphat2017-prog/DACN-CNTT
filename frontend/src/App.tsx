@@ -155,7 +155,6 @@ export default function App() {
     <div className="shell">
       <aside className={cn("sidebar", mobile && "sidebar-open")}>
         <div className="brand">
-          <span className="brand-mark">D</span>
           <span>
             Học tập<span className="brand-sub">HỆ THỐNG HỌC VỤ</span>
           </span>
