@@ -1019,3 +1019,69 @@ a {
 .transcript-semester summary div > span {
   color: var(--on-forest-muted) !important;
 }
+
+/* Đường dẫn "Không gian học tập" bấm về trang chính */
+.crumb-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit !important;
+  cursor: pointer;
+}
+.crumb-link:hover {
+  text-decoration: underline;
+}
+
+/* Lịch dạy hôm nay (giảng viên) */
+.today-list {
+  display: grid;
+}
+.today-row {
+  display: grid;
+  grid-template-columns: 170px 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 21px;
+  border: 0;
+  border-bottom: 1px solid var(--forest-line);
+  background: transparent;
+  color: var(--on-forest);
+  text-align: left;
+  cursor: pointer;
+}
+.today-row:last-child {
+  border-bottom: 0;
+}
+.today-row:hover {
+  background: #265a45;
+}
+.today-row :is(b, span, small) {
+  color: inherit !important;
+}
+.today-time {
+  font-size: 17px;
+  font-weight: 700;
+}
+.today-name {
+  display: grid;
+  gap: 2px;
+  font-weight: 600;
+}
+.today-name small {
+  color: var(--on-forest-muted) !important;
+  font-weight: 500;
+}
+.today-room b {
+  font-weight: 700;
+}
+@media (max-width: 900px) {
+  .today-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+.side-note {
+  color: #34332a !important;
+}
