@@ -1100,7 +1100,8 @@ export function Grades({
             {
               key: "attendanceScore",
               label: "CHUYÊN CẦN",
-              render: field("attendanceScore"),
+              // Điểm chuyên cần luôn tự tính từ điểm danh nên chỉ xem, không nhập tay
+              render: (v: any) => num(v),
             },
             {
               key: "assignmentScore",
