@@ -1057,7 +1057,7 @@ export function Grades({
     if (data?.rows) setRows(data.rows);
   }, [data]);
   const editable = session.user.role === "Lecturer";
-  // Các buổi sinh viên không có mặt (vắng, trễ, có phép), lấy từ phiếu điểm danh từng buổi đã diễn ra
+  // Toàn bộ các buổi của sinh viên (có mặt, vắng, trễ, có phép; buổi chưa học ghi "Chưa diễn ra")
   const openAbsence = async (row: Row) => {
     setAbsence({
       name: `${row.fullName} (${row.studentCode})`,
@@ -1078,15 +1078,18 @@ export function Grades({
           ),
         ),
       );
-      const items = sheets
-        .map((sheet, i) => ({
-          sessionNo: held[i].sessionNo,
-          date: held[i].date,
-          status: sheet.entries?.find(
-            (e: Row) => e.enrollmentId === row.enrollmentId,
-          )?.status,
-        }))
-        .filter((x) => x.status && x.status !== "Present");
+      const statusOf = new Map<number, string>(
+        sheets.map((sheet, i) => [
+          held[i].sessionNo,
+          sheet.entries?.find((e: Row) => e.enrollmentId === row.enrollmentId)
+            ?.status ?? "Pending",
+        ]),
+      );
+      const items = sessions.map((x) => ({
+        sessionNo: x.sessionNo,
+        date: x.date,
+        status: x.date ? (statusOf.get(x.sessionNo) ?? "Pending") : "Pending",
+      }));
       setAbsence({
         name: `${row.fullName} (${row.studentCode})`,
         items,
@@ -1101,10 +1104,14 @@ export function Grades({
     }
   };
   const statusLabel: Record<string, string> = {
+    Present: "Có mặt",
     Absent: "Vắng",
     Late: "Đi trễ",
     Excused: "Có phép",
+    Pending: "Chưa diễn ra",
   };
+  const countOf = (status: string) =>
+    absence?.items?.filter((x) => x.status === status).length ?? 0;
   const update = (id: number, key: string, v: string) =>
     setRows((r) =>
       r.map((x) =>
@@ -1169,18 +1176,15 @@ export function Grades({
               {
                 key: "absentCount",
                 label: "VẮNG",
-                render: (v: number, r: Row) =>
-                  v > 0 ? (
-                    <button
-                      className="absent-link"
-                      title="Bấm để xem các buổi vắng"
-                      onClick={() => openAbsence(r)}
-                    >
-                      {v} buổi ›
-                    </button>
-                  ) : (
-                    "0"
-                  ),
+                render: (v: number, r: Row) => (
+                  <button
+                    className="absent-link"
+                    title="Bấm để xem tất cả các buổi và trạng thái điểm danh"
+                    onClick={() => openAbsence(r)}
+                  >
+                    {v}
+                  </button>
+                ),
               },
               {
                 key: "attendanceScore",
@@ -1226,39 +1230,57 @@ export function Grades({
       </Panel>
       {absence && (
         <Modal
-          title={`Buổi vắng · ${absence.name}`}
+          title={`Điểm danh · ${absence.name}`}
           close={() => setAbsence(null)}
         >
           {absence.items === null ? (
             <Loading />
           ) : absence.error ? (
             <ErrorBox message={absence.error} />
-          ) : !absence.items.length ? (
-            <Empty
-              title="Không có buổi nào"
-              text="Sinh viên có mặt đủ các buổi đã điểm danh."
-            />
           ) : (
-            <Table
-              rows={absence.items}
-              columns={[
-                {
-                  key: "sessionNo",
-                  label: "BUỔI",
-                  render: (v: number) => `Buổi ${v}`,
-                },
-                { key: "date", label: "NGÀY", render: (v: string) => date(v) },
-                {
-                  key: "status",
-                  label: "TRẠNG THÁI",
-                  render: (v: string) => (
-                    <span className={v === "Absent" ? "danger-text" : ""}>
-                      {statusLabel[v] ?? v}
-                    </span>
-                  ),
-                },
-              ]}
-            />
+            <>
+              <div className="att-summary">
+                <span className="att-chip att-Present">
+                  Có mặt {countOf("Present")}
+                </span>
+                <span className="att-chip att-Absent">
+                  Vắng {countOf("Absent")}
+                </span>
+                <span className="att-chip att-Late">
+                  Đi trễ {countOf("Late")}
+                </span>
+                <span className="att-chip att-Excused">
+                  Có phép {countOf("Excused")}
+                </span>
+                <span className="att-chip att-Pending">
+                  Chưa diễn ra {countOf("Pending")}
+                </span>
+              </div>
+              <Table
+                rows={absence.items}
+                columns={[
+                  {
+                    key: "sessionNo",
+                    label: "BUỔI",
+                    render: (v: number) => `Buổi ${v}`,
+                  },
+                  {
+                    key: "date",
+                    label: "NGÀY",
+                    render: (v: string | null) => (v ? date(v) : "—"),
+                  },
+                  {
+                    key: "status",
+                    label: "TRẠNG THÁI",
+                    render: (v: string) => (
+                      <span className={`att-chip att-${v}`}>
+                        {statusLabel[v] ?? v}
+                      </span>
+                    ),
+                  },
+                ]}
+              />
+            </>
           )}
         </Modal>
       )}
