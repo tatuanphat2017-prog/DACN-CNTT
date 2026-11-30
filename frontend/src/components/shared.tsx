@@ -13,7 +13,18 @@ export function useLoad<T>(path: string, token: string, deps: any[] = []) {
     setBusy(true);
     setError("");
     try {
-      setData(await request<T>(path, token));
+      let result: any = await request<T>(path, token);
+      // API phân trang tối đa 100 dòng/trang: nếu còn trang sau thì tải nốt để không bị cắt dữ liệu.
+      if (result && Array.isArray(result.items) && result.totalItems > result.items.length) {
+        const pages = Math.ceil(result.totalItems / result.pageSize);
+        const rest = await Promise.all(
+          Array.from({ length: pages - 1 }, (_, i) =>
+            request<any>(path.replace(/page=\d+/, `page=${i + 2}`), token),
+          ),
+        );
+        result = { ...result, items: [...result.items, ...rest.flatMap((r) => r.items)] };
+      }
+      setData(result as T);
     } catch (e) {
       setError((e as Error).message);
     } finally {

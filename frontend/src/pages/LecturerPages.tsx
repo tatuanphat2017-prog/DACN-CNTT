@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import type { Row, Session } from "../types";
 import { request, send } from "../lib/api";
-import { date, num, roleName, riskName, cn } from "../lib/format";
+import { date, hm, num, roleName, riskName, cn } from "../lib/format";
 import {
   useLoad,
   Status,
@@ -633,7 +633,7 @@ export function SectionDetail({
                   "Chủ nhật",
                 ][detail.schedule.weekday]
               }{" "}
-              · {detail.schedule.startTime}–{detail.schedule.endTime} ·{" "}
+              · {hm(detail.schedule.startTime)}–{hm(detail.schedule.endTime)} ·{" "}
               {detail.schedule.roomCode}, {detail.schedule.building}, tầng{" "}
               {detail.schedule.floor}
             </span>
@@ -643,7 +643,7 @@ export function SectionDetail({
               <b>LỊCH THI</b>
               {date(detail.schedule.examDate)}
               {detail.schedule.examStartTime
-                ? ` · ${detail.schedule.examStartTime}`
+                ? ` · ${hm(detail.schedule.examStartTime)}`
                 : ""}
               {detail.schedule.examRoomCode
                 ? ` · ${detail.schedule.examRoomCode}, ${detail.schedule.examBuilding}, tầng ${detail.schedule.examFloor}`

@@ -9,7 +9,7 @@ import {
   RiskBadge,
   Table,
 } from "../components/shared";
-import { date, num } from "../lib/format";
+import { date, hm, num } from "../lib/format";
 
 const weekdayNames: Record<number, string> = {
   2: "Thứ hai",
@@ -151,7 +151,7 @@ export function TimetablePage({ session }: { session: Session }) {
                   items.map((item: Row) => (
                     <article className="schedule-card" key={item.sectionId}>
                       <div className="schedule-time">
-                        {item.startTime} — {item.endTime}
+                        {hm(item.startTime)} — {hm(item.endTime)}
                       </div>
                       <h4>{item.courseName}</h4>
                       <span>
@@ -239,8 +239,8 @@ export function WeeklySchedulePage({ session }: { session: Session }) {
                         key={`${item.sectionId}-${item.sessionNo}`}
                       >
                         <div className="daily-event-time">
-                          <b>{item.startTime}</b>
-                          <span>{item.endTime}</span>
+                          <b>{hm(item.startTime)}</b>
+                          <span>{hm(item.endTime)}</span>
                         </div>
                         <div className="daily-event-copy">
                           <b>{item.courseName}</b>
@@ -326,7 +326,7 @@ export function ExamsPage({ session }: { session: Session }) {
             {
               key: "examStartTime",
               label: "GIỜ THI",
-              render: (v: string | null) => v || "—",
+              render: (v: string | null) => hm(v),
             },
             {
               key: "roomCode",

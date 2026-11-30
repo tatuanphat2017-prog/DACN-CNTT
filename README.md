@@ -19,7 +19,7 @@ Frontend (React) ──► Backend (ASP.NET Core 10) ──► SQL Server 2022
 |---|---|
 | `backend/` | ASP.NET Core Web API + EF Core |
 | `ml-service/` | FastAPI phục vụ mô hình dự đoán |
-| `frontend/` | React + TypeScript + Vite; see [frontend/README.md](frontend/README.md) |
+| `frontend/` | React + TypeScript + Vite; hướng dẫn chạy tại [frontend/README.md](frontend/README.md) |
 | `docs/` | Báo cáo, use case, ERD |
 
 ## Chạy toàn bộ hệ thống bằng Docker

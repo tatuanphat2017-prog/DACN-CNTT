@@ -24,8 +24,8 @@ export const request = async <T>(
         validation ||
         body?.title ||
         (res.status === 401
-          ? "Phi?n ??ng nh?p ?? h?t h?n."
-          : `Y?u c?u th?t b?i (${res.status})`),
+          ? "Phiên đăng nhập đã hết hạn."
+          : `Yêu cầu thất bại (${res.status})`),
     );
   }
   return body as T;
