@@ -22,6 +22,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         builder.Configuration.GetConnectionString("Default"),
         sql => sql.EnableRetryOnFailure()));
 
+// Chỉ khi phát triển bằng Visual Studio (profile "http + frontend"): tự chạy frontend cùng backend.
+if (builder.Environment.IsDevelopment() && builder.Configuration["DACN_START_FRONTEND"] == "1")
+    builder.Services.AddHostedService<DevFrontendLauncher>();
+
 builder.Services.AddHttpClient<IMlClient, MlClient>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["MlService:BaseUrl"] ?? "http://localhost:8000");
