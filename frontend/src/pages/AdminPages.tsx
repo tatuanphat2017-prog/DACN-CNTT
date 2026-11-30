@@ -116,7 +116,6 @@ export function UsersPage({
           </select>
           <span className="toolbar-count">
             Đang có {users.length} tài khoản
-            {rows.length !== users.length ? ` · lọc ra ${rows.length}` : ""}
           </span>
         </div>
         {busy ? (
