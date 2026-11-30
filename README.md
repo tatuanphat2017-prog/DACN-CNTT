@@ -69,7 +69,7 @@ dotnet user-secrets set "Seed:AdminPassword" "<giống ADMIN_PASSWORD trong .env
 ## API cho Frontend
 
 - Swagger (xem và gọi thử): http://localhost:8080/swagger — nút **Authorize** để dán token.
-- Bảng tóm tắt 65 endpoint và quyền của từng role: [docs/API.md](docs/API.md).
+- Bảng tóm tắt 67 endpoint và quyền của từng role: [docs/API.md](docs/API.md).
 - Đặc tả OpenAPI: [docs/api/openapi.json](docs/api/openapi.json) (có thể dùng sinh kiểu TypeScript, ví dụ `npx openapi-typescript docs/api/openapi.json -o src/api/schema.d.ts`).
 - Tất cả API đã có logic thật. Hình dạng dữ liệu giữ nguyên so với bản mock trước đó nên Frontend không phải sửa.
 - Quyền theo dữ liệu: giảng viên chỉ thao tác lớp mình dạy, sinh viên chỉ xem dữ liệu của mình (sai trả **403**). Khóa tài khoản làm token cũ hết hiệu lực ngay.
@@ -93,6 +93,7 @@ dotnet user-secrets set "Seed:AdminPassword" "<giống ADMIN_PASSWORD trong .env
 | Lịch học theo ngày (tuần này hoặc khoảng `from`–`to`) | `GET /api/students/me/schedule` | Student |
 | Điểm thi cuối kỳ và lịch thi (ngày, giờ, phòng) | `GET /api/students/me/exams?semesterId=` | Student |
 | Bảng điểm, GPA từng học kỳ, từng năm học và tích lũy | `GET /api/students/me/transcript` | Student |
+| Hồ sơ cá nhân: xem, sửa email, số điện thoại, ngày sinh, địa chỉ | `GET`, `PUT /api/students/me/profile` | Student |
 | Danh mục phòng học (tòa, lầu, sức chứa) | `GET/POST/PUT/DELETE /api/rooms` | đọc: mọi role; ghi: Admin |
 | Xếp lịch học và lịch thi cho lớp | trường `schedule` của `POST/PUT /api/sections` | Admin |
 | Xu hướng theo năm học, học kỳ (điểm TB, GPA TB, tỷ lệ đạt) | `GET /api/stats/trend` | Admin |

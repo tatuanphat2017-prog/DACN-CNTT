@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using DACN.Api.Entities;
 
 namespace DACN.Api.Dtos;
@@ -55,3 +56,15 @@ public record TranscriptYear(string AcademicYear, decimal? Gpa, int CreditsPasse
 public record Transcript(
     string StudentCode, string FullName, decimal? CumulativeGpa, int CreditsPassed,
     List<TranscriptYear> Years, List<TranscriptSemester> Semesters);
+
+/// <summary>Hồ sơ sinh viên: thông tin do nhà trường quản lý (chỉ xem) và thông tin liên hệ (sinh viên tự sửa).</summary>
+public record MyProfile(
+    string StudentCode, string FullName, string DepartmentName, string ClassName, int EnrollmentYear,
+    string? Email, string? PhoneNumber, DateOnly? DateOfBirth, string? Address);
+
+/// <summary>Các trường sinh viên được tự sửa. Gửi null hoặc chuỗi rỗng để xóa giá trị.</summary>
+public record UpdateMyProfileRequest(
+    [EmailAddress, MaxLength(100)] string? Email,
+    [MaxLength(20)] string? PhoneNumber,
+    DateOnly? DateOfBirth,
+    [MaxLength(300)] string? Address);

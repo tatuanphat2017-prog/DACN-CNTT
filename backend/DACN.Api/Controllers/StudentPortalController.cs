@@ -15,6 +15,68 @@ namespace DACN.Api.Controllers;
 [Authorize(Roles = Roles.Student)]
 public class StudentPortalController(AppDbContext db, ICurrentUser user, RiskService risk) : ApiControllerBase
 {
+    /// <summary>Hồ sơ của chính sinh viên: mã số, họ tên, khoa, lớp, khóa (chỉ xem) và email, số điện thoại, ngày sinh, địa chỉ (được sửa).</summary>
+    [HttpGet("profile")]
+    [ProducesResponseType<MyProfile>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetProfile()
+    {
+        if (await user.GetStudentIdAsync() is not { } studentId)
+            return Forbid();
+
+        return Ok(await db.Students.AsNoTracking().Where(s => s.Id == studentId).Select(s => new MyProfile(
+            s.StudentCode, s.User.FullName, s.Department.Name, s.ClassName, s.EnrollmentYear,
+            s.User.Email, s.PhoneNumber, s.DateOfBirth, s.Address)).SingleAsync());
+    }
+
+    /// <summary>
+    /// Sinh viên tự cập nhật thông tin liên hệ. Email phải đúng định dạng và chưa dùng cho tài khoản khác (409 nếu trùng);
+    /// số điện thoại 8–15 chữ số (cho phép dấu + ở đầu, khoảng trắng); ngày sinh trong quá khứ và sinh viên tối thiểu 15 tuổi.
+    /// </summary>
+    [HttpPut("profile")]
+    [ProducesResponseType<MyProfile>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> UpdateProfile(UpdateMyProfileRequest request)
+    {
+        if (await user.GetStudentIdAsync() is not { } studentId)
+            return Forbid();
+
+        var email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim();
+        var phone = string.IsNullOrWhiteSpace(request.PhoneNumber) ? null : request.PhoneNumber.Trim();
+        var address = string.IsNullOrWhiteSpace(request.Address) ? null : request.Address.Trim();
+
+        if (phone is not null)
+        {
+            var digits = phone.Count(char.IsDigit);
+            if (digits < 8 || digits > 15 || phone.Any(c => !char.IsDigit(c) && c != ' ' && c != '+') || phone.LastIndexOf('+') > 0)
+                return InvalidField(nameof(request.PhoneNumber), "Số điện thoại gồm 8–15 chữ số, có thể bắt đầu bằng dấu +");
+        }
+
+        if (request.DateOfBirth is { } dob)
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            if (dob >= today)
+                return InvalidField(nameof(request.DateOfBirth), "Ngày sinh phải trong quá khứ");
+            if (dob > today.AddYears(-15))
+                return InvalidField(nameof(request.DateOfBirth), "Sinh viên phải từ 15 tuổi trở lên");
+            if (dob < new DateOnly(1950, 1, 1))
+                return InvalidField(nameof(request.DateOfBirth), "Ngày sinh không hợp lệ");
+        }
+
+        var student = await db.Students.Include(s => s.User).Include(s => s.Department).SingleAsync(s => s.Id == studentId);
+        if (email is not null && await db.Users.AnyAsync(u => u.Email == email && u.Id != student.UserId))
+            return ConflictProblem("Email đã được dùng cho tài khoản khác");
+
+        student.User.Email = email;
+        student.PhoneNumber = phone;
+        student.DateOfBirth = request.DateOfBirth;
+        student.Address = address;
+        await db.SaveChangesAsync();
+
+        return Ok(new MyProfile(student.StudentCode, student.User.FullName, student.Department.Name, student.ClassName,
+            student.EnrollmentYear, student.User.Email, student.PhoneNumber, student.DateOfBirth, student.Address));
+    }
+
     /// <summary>Các lớp sinh viên đang học (mới nhất trước), kèm số buổi vắng, điểm tổng và mức rủi ro hiện tại.</summary>
     [HttpGet("sections")]
     [ProducesResponseType<IReadOnlyList<MySectionItem>>(StatusCodes.Status200OK)]

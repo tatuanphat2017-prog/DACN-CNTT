@@ -2,7 +2,7 @@
 
 > File này sinh tự động từ `docs/api/openapi.json` bằng `docs/tools/gen_api_doc.py`. Chi tiết dữ liệu gửi/nhận xem trên Swagger (`/swagger`) của backend.
 
-**65 endpoint**, tất cả đã có logic thật (dùng dữ liệu trong database).
+**67 endpoint**, tất cả đã có logic thật (dùng dữ liệu trong database).
 
 ## Quy ước chung
 
@@ -131,6 +131,8 @@
 | `GET` | `/api/students/me/sections/{sectionId}` | Student | Chi tiết một lớp của sinh viên: các điểm thành phần, trọng số, lịch sử điểm danh. Lớp không đăng ký trả 404. |
 | `GET` | `/api/students/me/timetable` | Student | Thời khóa biểu hằng tuần của một học kỳ: môn, giảng viên, thứ, tiết, giờ học, phòng, tòa, lầu. Sắp theo thứ rồi tiết. Không truyền semesterId thì lấy học kỳ hiện tại (nếu sinh viên không học học kỳ đó thì lấy học kỳ gần nhất có đăng ký). Lớp chưa xếp lịch không có trong danh sách. |
 | `GET` | `/api/students/me/transcript` | Student | Bảng điểm toàn khóa: điểm thành phần và điểm tổng từng môn (kèm điểm quy đổi thang 4), GPA từng học kỳ, GPA từng năm học và GPA tích lũy. GPA tính theo tín chỉ; môn không đạt tính 0; môn đang học (chưa có kết quả) không tính vào GPA. |
+| `GET` | `/api/students/me/profile` | Student | Hồ sơ của chính sinh viên: mã số, họ tên, khoa, lớp, khóa nhập học (chỉ xem) và email, số điện thoại, ngày sinh, địa chỉ (được sửa). |
+| `PUT` | `/api/students/me/profile` | Student | Sinh viên tự cập nhật email, số điện thoại, ngày sinh, địa chỉ; gửi null hoặc rỗng để xóa. Email đúng định dạng, trùng tài khoản khác trả 409; số điện thoại 8–15 chữ số (có thể bắt đầu bằng +); ngày sinh trong quá khứ, từ 15 tuổi trở lên, không trước 1950; địa chỉ tối đa 300 ký tự. Sai dữ liệu trả 400. |
 
 ## Mô hình ML
 

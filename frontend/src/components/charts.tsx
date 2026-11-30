@@ -84,13 +84,15 @@ export function LineChart({
   max = 4,
   ticks = 4,
   height = 230,
+  width = 560,
 }: {
   data: ChartDatum[];
   max?: number;
   ticks?: number;
   height?: number;
+  width?: number;
 }) {
-  const W = 560;
+  const W = width;
   const padL = 34;
   const padB = 38;
   const padT = 22;

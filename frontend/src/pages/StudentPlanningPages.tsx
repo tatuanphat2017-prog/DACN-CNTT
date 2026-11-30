@@ -9,7 +9,8 @@ import {
   Table,
 } from "../components/shared";
 import { BarChart, HBarChart, LineChart } from "../components/charts";
-import { date, hm, num } from "../lib/format";
+import { date, hm, num, periodsOf } from "../lib/format";
+import { Place } from "../components/place";
 
 const weekdayNames: Record<number, string> = {
   2: "Thứ hai",
@@ -190,12 +191,15 @@ function DailyTimeline({ session }: { session: Session }) {
                             {hm(item.startTime)} — {hm(item.endTime)}
                           </span>
                           <b className="tl-name">{item.courseName}</b>
-                          <span className="tl-place">
-                            {item.roomCode} · {item.building} · Tầng{" "}
-                            {item.floor}
-                          </span>
+                          <Place
+                            building={item.building}
+                            floor={item.floor}
+                            room={item.roomCode}
+                            from={periodsOf(item.startTime, item.endTime)?.from}
+                            to={periodsOf(item.startTime, item.endTime)?.to}
+                          />
                           <small>
-                            Buổi {item.sessionNo} · {item.lecturerName}
+                            Buổi {item.sessionNo} · GV: {item.lecturerName}
                           </small>
                         </article>
                       );
@@ -223,7 +227,7 @@ export function TimetablePage({ session }: { session: Session }) {
   return (
     <Panel
       title="Thời khóa biểu"
-      description="Lịch cố định theo tuần và lịch từng ngày, có phòng học, tòa nhà và tầng."
+      description="Lịch cố định theo tuần và lịch từng ngày, có tòa, lầu, phòng học và tiết học."
       action={
         <SemesterSelect
           session={session}
@@ -272,18 +276,14 @@ export function TimetablePage({ session }: { session: Session }) {
                         <span>
                           {item.courseCode} · {item.sectionCode}
                         </span>
-                        <span>
-                          Tiết {item.startPeriod}–
-                          {item.startPeriod + item.periodCount - 1} ·{" "}
-                          {item.periodCount} tiết
-                        </span>
-                        <div className="schedule-room">
-                          <b>{item.roomCode}</b>
-                          <span>
-                            Tòa {item.building} · Tầng {item.floor}
-                          </span>
-                        </div>
-                        <small>{item.lecturerName}</small>
+                        <Place
+                          building={item.building}
+                          floor={item.floor}
+                          room={item.roomCode}
+                          from={item.startPeriod}
+                          to={item.startPeriod + item.periodCount - 1}
+                        />
+                        <small>GV: {item.lecturerName}</small>
                       </article>
                     ))
                   ) : (
@@ -365,7 +365,7 @@ export function ExamsPage({ session }: { session: Session }) {
               label: "PHÒNG THI",
               render: (_: unknown, row: Row) =>
                 row.roomCode
-                  ? `${row.roomCode} · Tòa ${row.building}, tầng ${row.floor}`
+                  ? `Phòng ${row.roomCode} · Tòa ${row.building} · Lầu ${row.floor}`
                   : "—",
             },
             {
@@ -528,6 +528,8 @@ export function TranscriptPage({ session }: { session: Session }) {
           trống.
         </p>
         <LineChart
+          width={1200}
+          height={250}
           data={slots.map((year, i) => ({
             label: `Năm ${i + 1}`,
             hint: year,
