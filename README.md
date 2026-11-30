@@ -69,7 +69,7 @@ dotnet user-secrets set "Seed:AdminPassword" "<giống ADMIN_PASSWORD trong .env
 ## API cho Frontend
 
 - Swagger (xem và gọi thử): http://localhost:8080/swagger — nút **Authorize** để dán token.
-- Bảng tóm tắt 67 endpoint và quyền của từng role: [docs/API.md](docs/API.md).
+- Bảng tóm tắt 68 endpoint và quyền của từng role: [docs/API.md](docs/API.md).
 - Đặc tả OpenAPI: [docs/api/openapi.json](docs/api/openapi.json) (có thể dùng sinh kiểu TypeScript, ví dụ `npx openapi-typescript docs/api/openapi.json -o src/api/schema.d.ts`).
 - Tất cả API đã có logic thật. Hình dạng dữ liệu giữ nguyên so với bản mock trước đó nên Frontend không phải sửa.
 - Quyền theo dữ liệu: giảng viên chỉ thao tác lớp mình dạy, sinh viên chỉ xem dữ liệu của mình (sai trả **403**). Khóa tài khoản làm token cũ hết hiệu lực ngay.

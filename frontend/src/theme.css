@@ -1138,3 +1138,23 @@ a {
   background: #ffffff26;
   color: var(--on-forest-muted) !important;
 }
+
+/* Thống kê số tài khoản (Admin) */
+.user-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 15px;
+}
+.toolbar-count {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--on-forest-muted);
+}
+@media (max-width: 900px) {
+  .user-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
