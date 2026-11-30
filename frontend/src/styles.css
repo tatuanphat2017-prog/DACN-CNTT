@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap");
 
 :root {
   font-family: Inter, Arial, sans-serif;
@@ -6,7 +6,7 @@
   background: #fff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  font-weight: 400;
+  font-weight: 500;
   --ink: #17171c;
   --green: #003c33;
   --stone: #eeece7;
@@ -64,8 +64,8 @@ textarea:focus-visible {
 }
 .brand {
   font-family: "Space Grotesk", sans-serif;
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 700;
   letter-spacing: -0.5px;
   display: flex;
   align-items: center;
@@ -81,12 +81,12 @@ textarea:focus-visible {
   color: white;
   border-radius: 9px;
   font-family: "Space Grotesk";
-  font-size: 17px;
+  font-size: 20px;
 }
 .brand-sub {
   display: block;
   font:
-    11px Inter,
+    13px Inter,
     sans-serif;
   letter-spacing: 1.1px;
   color: #878791;
@@ -102,7 +102,7 @@ textarea:focus-visible {
 .session-number,
 .active-label {
   font:
-    12px Inter,
+    14px Inter,
     sans-serif;
   letter-spacing: 1px;
 }
@@ -125,7 +125,7 @@ textarea:focus-visible {
   gap: 12px;
   padding: 0 11px;
   text-align: left;
-  font-size: 13px;
+  font-size: 15px;
   transition: 0.18s;
 }
 .nav-item:hover {
@@ -135,13 +135,13 @@ textarea:focus-visible {
 .nav-item.active {
   background: #eeece7;
   color: #17171c;
-  font-weight: 600;
+  font-weight: 700;
 }
 .nav-item.active svg {
   color: var(--green);
 }
 .nav-count {
-  font-size: 12px;
+  font-size: 14px;
   border-radius: 100px;
   background: #003c33;
   color: #fff;
@@ -152,7 +152,7 @@ textarea:focus-visible {
   margin-top: 31px;
 }
 .side-note {
-  font-size: 14px;
+  font-size: 16px;
   color: #73737d;
   padding: 9px 11px;
   display: flex;
@@ -176,7 +176,7 @@ textarea:focus-visible {
   display: flex;
   gap: 10px;
   align-items: center;
-  font-size: 14px;
+  font-size: 16px;
   color: #777780;
 }
 .user-mini {
@@ -194,19 +194,19 @@ textarea:focus-visible {
   color: #174b3e;
   display: grid;
   place-items: center;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   flex: none;
 }
 .avatar-small {
   width: 29px;
   height: 29px;
-  font-size: 14px;
+  font-size: 16px;
 }
 .avatar-large {
   width: 52px;
   height: 52px;
-  font-size: 19px;
+  font-size: 22px;
   margin: auto;
 }
 .user-mini-copy {
@@ -217,13 +217,13 @@ textarea:focus-visible {
   flex: 1;
 }
 .user-mini-copy b {
-  font-size: 13px;
+  font-size: 15px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .user-mini-copy span {
-  font-size: 12px;
+  font-size: 14px;
   color: #83838b;
 }
 .main-area {
@@ -247,11 +247,11 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 14px;
+  font-size: 16px;
   color: #85858e;
 }
 .crumb strong {
-  font-weight: 500;
+  font-weight: 600;
   color: #303037;
 }
 .top-actions {
@@ -261,7 +261,7 @@ textarea:focus-visible {
 }
 .today {
   color: #898992;
-  font-size: 13px;
+  font-size: 15px;
 }
 .icon-button {
   background: transparent;
@@ -311,13 +311,13 @@ textarea:focus-visible {
 }
 .eyebrow {
   color: #898992;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 1.15px;
   margin-bottom: 10px;
 }
 .page-heading h1 {
   font:
-    400 36px/1.1 "Space Grotesk",
+    500 41px/1.1 "Space Grotesk",
     Inter,
     sans-serif;
   letter-spacing: -1.2px;
@@ -325,7 +325,7 @@ textarea:focus-visible {
   color: #17171c;
 }
 .page-heading p {
-  font-size: 13px;
+  font-size: 15px;
   color: #777780;
   margin: 9px 0 0;
 }
@@ -336,7 +336,7 @@ textarea:focus-visible {
   display: flex;
   justify-content: space-between;
   color: #a2a2a9;
-  font-size: 11px;
+  font-size: 13px;
 }
 .mobile-menu,
 .mobile-close {
@@ -373,7 +373,7 @@ textarea:focus-visible {
 }
 .welcome-band h2 {
   font:
-    400 32px/1.12 "Space Grotesk",
+    500 37px/1.12 "Space Grotesk",
     sans-serif;
   letter-spacing: -1px;
   margin: 0 0 10px;
@@ -382,7 +382,7 @@ textarea:focus-visible {
 }
 .welcome-band p {
   color: #d2e2dd;
-  font-size: 13px;
+  font-size: 15px;
   margin: 0;
   max-width: 520px;
   line-height: 1.6;
@@ -414,7 +414,7 @@ textarea:focus-visible {
 }
 .section-title-row h2 {
   font:
-    400 23px "Space Grotesk",
+    500 26px "Space Grotesk",
     sans-serif;
   letter-spacing: -0.55px;
   margin: 0;
@@ -469,14 +469,14 @@ textarea:focus-visible {
 .section-card h3,
 .student-course h3 {
   font:
-    500 17px "Space Grotesk",
+    600 20px "Space Grotesk",
     sans-serif;
   letter-spacing: -0.25px;
   margin: 19px 0 6px;
 }
 .section-card p,
 .student-course p {
-  font-size: 13px;
+  font-size: 15px;
   color: #85858d;
   margin: 0;
 }
@@ -489,7 +489,7 @@ textarea:focus-visible {
   justify-content: space-between;
   align-items: center;
   gap: 7px;
-  font-size: 12px;
+  font-size: 14px;
   color: #777780;
 }
 .section-card-foot span:first-child {
@@ -516,11 +516,11 @@ textarea:focus-visible {
 .health-item {
   display: flex;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: #777780;
 }
 .health-item b {
-  font-weight: 500;
+  font-weight: 600;
 }
 .text-green {
   color: #24714f !important;
@@ -545,7 +545,7 @@ textarea:focus-visible {
   color: #85858e;
 }
 .stat-value {
-  font: 400 34px "Space Grotesk";
+  font: 500 39px "Space Grotesk";
   margin-top: 13px;
   letter-spacing: -1px;
 }
@@ -571,14 +571,14 @@ textarea:focus-visible {
   padding: 13px 0;
   margin: 16px 0 13px;
   border-block: 1px solid #eeeeef;
-  font-size: 12px;
+  font-size: 14px;
   color: #83838b;
 }
 .student-course-meta b {
   display: block;
   color: #26262d;
   margin-top: 5px;
-  font-size: 14px;
+  font-size: 16px;
 }
 .risk-badge {
   display: inline-flex;
@@ -586,7 +586,7 @@ textarea:focus-visible {
   gap: 6px;
   border-radius: 20px;
   padding: 5px 9px;
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
 }
 .risk-badge i {
@@ -625,10 +625,10 @@ textarea:focus-visible {
   justify-content: space-between;
   align-items: center;
   color: #666671;
-  font-size: 14px;
+  font-size: 16px;
 }
 .risk-summary b {
-  font: 400 24px "Space Grotesk";
+  font: 500 28px "Space Grotesk";
   color: #27272e;
 }
 .risk-summary-high {
@@ -661,13 +661,13 @@ textarea:focus-visible {
 }
 .panel-head h3 {
   font:
-    500 16px "Space Grotesk",
+    600 18px "Space Grotesk",
     sans-serif;
   margin: 0;
   letter-spacing: -0.2px;
 }
 .panel-head p {
-  font-size: 13px;
+  font-size: 15px;
   color: #85858d;
   margin: 6px 0 0;
 }
@@ -694,7 +694,7 @@ textarea:focus-visible {
   border: 0;
   outline: none !important;
   width: 100%;
-  font-size: 13px;
+  font-size: 15px;
   color: #25252c;
   background: transparent;
 }
@@ -705,7 +705,7 @@ textarea:focus-visible {
   background: white;
   padding: 0 10px;
   color: #55555f;
-  font-size: 13px;
+  font-size: 15px;
 }
 .table-scroll {
   overflow-x: auto;
@@ -714,7 +714,7 @@ textarea:focus-visible {
 table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 13px;
+  font-size: 15px;
   text-align: left;
   white-space: nowrap;
 }
@@ -723,7 +723,7 @@ thead {
 }
 th {
   font:
-    11px Inter,
+    13px Inter,
     sans-serif;
   letter-spacing: 0.65px;
   color: #888891;
@@ -759,7 +759,7 @@ tbody tr.clickable {
   padding: 0;
   background: none;
   color: #1863dc;
-  font-size: 12px;
+  font-size: 14px;
 }
 .text-action:hover {
   text-decoration: underline;
@@ -772,8 +772,8 @@ tbody tr.clickable {
   min-height: 36px;
   padding: 8px 15px;
   border-radius: 999px;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -817,7 +817,7 @@ tbody tr.clickable {
   align-items: center;
   gap: 10px;
   color: #8c8c95;
-  font-size: 13px;
+  font-size: 15px;
 }
 .spinner {
   width: 16px;
@@ -842,7 +842,7 @@ tbody tr.clickable {
   display: flex;
   gap: 9px;
   align-items: flex-start;
-  font-size: 13px;
+  font-size: 15px;
 }
 .empty {
   padding: 35px 15px;
@@ -851,13 +851,13 @@ tbody tr.clickable {
   align-items: center;
   gap: 7px;
   color: #909099;
-  font-size: 13px;
+  font-size: 15px;
   text-align: center;
 }
 .empty b {
   color: #45454d;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
 }
 .empty-mark {
   width: 38px;
@@ -872,7 +872,7 @@ tbody tr.clickable {
   padding: 13px 0 0;
 }
 .inline-message {
-  font-size: 13px;
+  font-size: 15px;
   color: #26714e;
   padding: 10px 19px;
 }
@@ -890,12 +890,12 @@ tbody tr.clickable {
   padding: 12px 2px;
   background: none;
   color: #888891;
-  font-size: 13px;
+  font-size: 15px;
 }
 .tabbar button.tab-active {
   border-color: #003c33;
   color: #17171c;
-  font-weight: 600;
+  font-weight: 700;
 }
 .tabbar-in-panel {
   padding: 0 18px;
@@ -917,11 +917,11 @@ tbody tr.clickable {
   margin-bottom: 18px;
 }
 .detail-banner h2 {
-  font: 500 22px "Space Grotesk";
+  font: 600 25px "Space Grotesk";
   margin: 8px 0;
 }
 .detail-banner p {
-  font-size: 13px;
+  font-size: 15px;
   color: #777780;
   margin: 0;
 }
@@ -930,7 +930,7 @@ tbody tr.clickable {
   gap: 9px;
 }
 .detail-banner-meta span {
-  font-size: 12px;
+  font-size: 14px;
   padding: 8px 11px;
   background: #fff;
   border: 1px solid #e5e3df;
@@ -973,19 +973,19 @@ tbody tr.clickable {
   color: #55555e;
 }
 .session-row b {
-  font-size: 13px;
+  font-size: 15px;
   color: #3b3b42;
   display: block;
 }
 .session-row small {
-  font-size: 11px;
+  font-size: 13px;
   color: #93939b;
   display: block;
   margin-top: 3px;
 }
 .session-attendance {
   margin-left: auto;
-  font-size: 11px;
+  font-size: 13px;
 }
 .attendance-tools {
   padding: 13px 17px;
@@ -996,7 +996,7 @@ tbody tr.clickable {
   gap: 10px;
 }
 .attendance-tools label {
-  font-size: 11px;
+  font-size: 13px;
   color: #898992;
   display: grid;
   gap: 5px;
@@ -1005,7 +1005,7 @@ tbody tr.clickable {
   border: 1px solid #dedee1;
   border-radius: 4px;
   padding: 7px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .legend {
   display: flex;
@@ -1013,7 +1013,7 @@ tbody tr.clickable {
   flex-wrap: wrap;
 }
 .legend span {
-  font-size: 8px;
+  font-size: 9px;
   padding: 4px 6px;
   border-radius: 3px;
   background: #eee;
@@ -1047,21 +1047,21 @@ tbody tr.clickable {
   border-bottom: 1px solid #f0f0f1;
 }
 .attendance-person b {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   display: block;
 }
 .attendance-person small {
   display: block;
   color: #95959d;
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 4px;
 }
 .attendance-person select {
   border: 1px solid #dddde0;
   border-radius: 4px;
   padding: 6px 8px;
-  font-size: 12px;
+  font-size: 14px;
   background: white;
 }
 .score-input {
@@ -1069,7 +1069,7 @@ tbody tr.clickable {
   border: 1px solid #e1e1e4;
   border-radius: 4px;
   padding: 6px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .filter-pills {
   display: flex;
@@ -1081,7 +1081,7 @@ tbody tr.clickable {
   padding: 6px 11px;
   background: white;
   color: #777780;
-  font-size: 12px;
+  font-size: 14px;
 }
 .filter-pills button.filter-active {
   border-color: #003c33;
@@ -1108,7 +1108,7 @@ tbody tr.clickable {
   border-radius: 5px;
 }
 .probability b {
-  font-size: 12px;
+  font-size: 14px;
 }
 .risk-cards {
   display: grid;
@@ -1128,7 +1128,7 @@ tbody tr.clickable {
   gap: 10px;
 }
 .risk-card h3 {
-  font: 500 16px "Space Grotesk";
+  font: 600 18px "Space Grotesk";
   margin: 8px 0;
 }
 .risk-score {
@@ -1137,11 +1137,11 @@ tbody tr.clickable {
   margin: 12px 0;
 }
 .risk-score > b {
-  font: 400 27px "Space Grotesk";
+  font: 500 31px "Space Grotesk";
   color: #a74e3b;
 }
 .risk-score > span {
-  font-size: 12px;
+  font-size: 14px;
   color: #83838b;
   margin-left: 8px;
 }
@@ -1152,23 +1152,23 @@ tbody tr.clickable {
   margin-top: 9px;
 }
 .risk-card h4 {
-  font-size: 12px;
+  font-size: 14px;
   margin: 15px 0 8px;
 }
 .factor-list > div {
   display: flex;
   justify-content: space-between;
   padding: 6px 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .suggestions {
   padding-left: 17px;
   color: #686871;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .risk-card > small {
-  font-size: 11px;
+  font-size: 13px;
 }
 .warning-form {
   padding: 17px 20px;
@@ -1180,7 +1180,7 @@ tbody tr.clickable {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
+  font-size: 13px;
   color: #999;
   margin-top: 8px;
 }
@@ -1216,15 +1216,15 @@ tbody tr.clickable {
   gap: 10px;
 }
 .notification-meta b {
-  font-size: 13px;
+  font-size: 15px;
 }
 .notification-meta span,
 .notification-copy small {
-  font-size: 11px;
+  font-size: 13px;
   color: #93939b;
 }
 .notification-copy p {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.6;
   margin: 7px 0;
   color: #505059;
@@ -1251,11 +1251,11 @@ tbody tr.clickable {
   display: block;
 }
 .import-hint b {
-  font-size: 13px;
+  font-size: 15px;
   color: #333;
 }
 .import-hint span {
-  font-size: 12px;
+  font-size: 14px;
   color: #777780;
   line-height: 1.6;
   margin-top: 5px;
@@ -1287,11 +1287,11 @@ tbody tr.clickable {
   color: #24714f;
 }
 .file-drop b {
-  font-size: 13px;
+  font-size: 15px;
   color: #35353c;
 }
 .file-drop span {
-  font-size: 12px;
+  font-size: 14px;
 }
 .file-button {
   border: 1px solid #d7d7db;
@@ -1324,10 +1324,10 @@ tbody tr.clickable {
   display: block;
 }
 .result-stats b {
-  font: 20px "Space Grotesk";
+  font: 23px "Space Grotesk";
 }
 .result-stats span {
-  font-size: 11px;
+  font-size: 13px;
   color: #888;
   margin-top: 4px;
 }
@@ -1348,17 +1348,17 @@ tbody tr.clickable {
   position: absolute;
   left: 0;
   color: #003c33;
-  font: 12px Inter;
+  font: 14px Inter;
 }
 .steps b,
 .steps span {
   display: block;
 }
 .steps b {
-  font-size: 13px;
+  font-size: 15px;
 }
 .steps span {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   color: #81818a;
   margin-top: 5px;
@@ -1377,11 +1377,11 @@ tbody tr.clickable {
   color: #c0d9cf;
 }
 .model-status h3 {
-  font: 500 18px "Space Grotesk";
+  font: 600 21px "Space Grotesk";
   margin: 0;
 }
 .model-status p {
-  font-size: 12px;
+  font-size: 14px;
   color: #d4e1dc;
   margin: 6px 0 0;
 }
@@ -1396,7 +1396,7 @@ tbody tr.clickable {
   border-radius: 20px;
   padding: 4px 7px;
   margin-left: 8px;
-  font-size: 8px;
+  font-size: 9px;
 }
 .grade-breakdown {
   padding: 8px 18px;
@@ -1407,16 +1407,16 @@ tbody tr.clickable {
   align-items: center;
   padding: 12px 0;
   border-bottom: 1px solid #eee;
-  font-size: 13px;
+  font-size: 15px;
 }
 .grade-breakdown small {
   display: block;
   color: #92929a;
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 4px;
 }
 .grade-breakdown b {
-  font: 16px "Space Grotesk";
+  font: 18px "Space Grotesk";
 }
 .total-grade {
   margin: 5px 18px 18px;
@@ -1426,24 +1426,24 @@ tbody tr.clickable {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 14px;
 }
 .total-grade b {
-  font: 22px "Space Grotesk";
+  font: 25px "Space Grotesk";
 }
 .back-link {
   border: 0;
   background: none;
   color: #1863dc;
   padding: 0 0 15px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .course-click {
   cursor: pointer;
 }
 .muted {
   color: #8c8c95;
-  font-size: 12px;
+  font-size: 14px;
 }
 .model-actions {
   display: flex;
@@ -1480,11 +1480,11 @@ tbody tr.clickable {
   display: block;
 }
 .student-picker b {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
 }
 .student-picker small {
-  font-size: 11px;
+  font-size: 13px;
   color: #888;
   margin-top: 4px;
 }
@@ -1495,7 +1495,7 @@ tbody tr.clickable {
   margin-right: auto;
   align-self: center;
   color: #777;
-  font-size: 12px;
+  font-size: 14px;
 }
 .inline-field {
   margin: 0;
@@ -1518,7 +1518,7 @@ tbody tr.clickable {
 .chart-label {
   fill: #85858d;
   font:
-    12px Inter,
+    14px Inter,
     Arial,
     sans-serif;
 }
@@ -1535,7 +1535,7 @@ tbody tr.clickable {
   gap: 9px;
   color: #85858e;
   font:
-    11px Inter,
+    13px Inter,
     sans-serif;
   letter-spacing: 0.7px;
 }
@@ -1548,7 +1548,7 @@ tbody tr.clickable {
   background: white;
   color: #34343b;
   font:
-    13px Inter,
+    15px Inter,
     Arial,
     sans-serif;
   letter-spacing: 0;
@@ -1558,7 +1558,7 @@ tbody tr.clickable {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .planner-caption span {
   color: #85858d;
@@ -1585,11 +1585,11 @@ tbody tr.clickable {
   min-height: 47px;
 }
 .week-day > header b {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
 }
 .week-day > header span {
-  font-size: 11px;
+  font-size: 13px;
   color: #888891;
 }
 .schedule-card {
@@ -1598,19 +1598,19 @@ tbody tr.clickable {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 11px;
+  font-size: 13px;
   color: #707079;
   overflow-wrap: anywhere;
 }
 .schedule-time {
   color: #003c33;
   font:
-    12px Inter,
+    14px Inter,
     sans-serif;
 }
 .schedule-card h4 {
   font:
-    500 13px/1.35 "Space Grotesk",
+    600 15px/1.35 "Space Grotesk",
     sans-serif;
   color: #26262d;
   margin: 0;
@@ -1628,13 +1628,13 @@ tbody tr.clickable {
 }
 .schedule-card small {
   color: #8a8a92;
-  font-size: 11px;
+  font-size: 13px;
 }
 .day-empty {
   display: block;
   padding: 15px 7px;
   color: #a0a0a7;
-  font-size: 11px;
+  font-size: 13px;
 }
 .week-controls {
   display: flex;
@@ -1647,13 +1647,13 @@ tbody tr.clickable {
 .week-controls .button {
   min-height: 31px;
   padding: 6px 11px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .week-controls b {
   min-width: 185px;
   text-align: center;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 600;
 }
 .daily-schedule {
   padding: 4px 20px 15px;
@@ -1669,11 +1669,11 @@ tbody tr.clickable {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .daily-date span {
   color: #85858d;
-  font-size: 12px;
+  font-size: 14px;
 }
 .daily-events {
   display: grid;
@@ -1698,7 +1698,7 @@ tbody tr.clickable {
 }
 .daily-event-time b {
   font:
-    12px Inter,
+    14px Inter,
     sans-serif;
   color: #003c33;
 }
@@ -1706,25 +1706,25 @@ tbody tr.clickable {
 .daily-event-copy span,
 .daily-event-room span {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 13px;
   color: #85858d;
 }
 .daily-event-copy b,
 .daily-event-room b {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
 }
 .two-line-cell b,
 .two-line-cell small {
   display: block;
 }
 .two-line-cell b {
-  font-weight: 500;
+  font-weight: 600;
 }
 .two-line-cell small {
   margin-top: 4px;
   color: #8c8c95;
-  font-size: 11px;
+  font-size: 13px;
 }
 .transcript-hero {
   display: flex;
@@ -1739,13 +1739,13 @@ tbody tr.clickable {
 }
 .transcript-hero h2 {
   font:
-    400 25px "Space Grotesk",
+    500 29px "Space Grotesk",
     sans-serif;
   margin: 0;
 }
 .transcript-hero p {
   color: #d4e2dc;
-  font-size: 12px;
+  font-size: 14px;
   margin: 7px 0 0;
 }
 .transcript-cumulative {
@@ -1757,19 +1757,19 @@ tbody tr.clickable {
 }
 .transcript-cumulative span {
   font:
-    11px Inter,
+    13px Inter,
     sans-serif;
   letter-spacing: 0.8px;
   color: #bdd4ca;
 }
 .transcript-cumulative b {
   font:
-    400 31px "Space Grotesk",
+    500 36px "Space Grotesk",
     sans-serif;
 }
 .transcript-cumulative small {
   color: #d4e2dc;
-  font-size: 11px;
+  font-size: 13px;
 }
 .year-gpa-grid {
   display: grid;
@@ -1787,17 +1787,17 @@ tbody tr.clickable {
 }
 .year-gpa-card span {
   font:
-    11px Inter,
+    13px Inter,
     sans-serif;
   color: #85858d;
 }
 .year-gpa-card b {
   font:
-    400 24px "Space Grotesk",
+    500 28px "Space Grotesk",
     sans-serif;
 }
 .year-gpa-card small {
-  font-size: 11px;
+  font-size: 13px;
   color: #85858d;
 }
 .transcript-semester {
@@ -1820,18 +1820,18 @@ tbody tr.clickable {
   display: block;
 }
 .transcript-semester summary > div:first-child b {
-  font-size: 14px;
+  font-size: 16px;
 }
 .transcript-semester summary > div:first-child span {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 13px;
   color: #888891;
 }
 .semester-summary-metrics {
   display: flex;
   gap: 18px;
   color: #777780;
-  font-size: 12px;
+  font-size: 14px;
 }
 .semester-summary-metrics b {
   color: #003c33;
@@ -1855,14 +1855,14 @@ tbody tr.clickable {
 }
 .admin-stat span {
   font:
-    11px Inter,
+    13px Inter,
     sans-serif;
   color: #85858d;
   letter-spacing: 0.45px;
 }
 .admin-stat b {
   font:
-    500 17px "Space Grotesk",
+    600 20px "Space Grotesk",
     sans-serif;
   color: #222229;
 }
@@ -1888,7 +1888,7 @@ tbody tr.clickable {
   grid-template-columns: minmax(90px, 1fr) 2fr 30px;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: 13px;
   color: #6f6f78;
 }
 .bar-row > div {
@@ -1904,7 +1904,7 @@ tbody tr.clickable {
   border-radius: inherit;
 }
 .bar-row b {
-  font-size: 12px;
+  font-size: 14px;
   color: #313139;
   text-align: right;
 }
@@ -1920,11 +1920,11 @@ tbody tr.clickable {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 12px;
+  font-size: 14px;
 }
 .risk-stat b {
   font:
-    500 18px "Space Grotesk",
+    600 21px "Space Grotesk",
     sans-serif;
 }
 .risk-stat-low {
@@ -1956,12 +1956,12 @@ tbody tr.clickable {
   gap: 12px 20px;
   padding: 14px 2px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   color: #71717a;
 }
 .year-trend summary b {
   color: #222229;
-  font-size: 13px;
+  font-size: 15px;
   margin-right: auto;
 }
 .year-trend .table-scroll {
@@ -1979,13 +1979,13 @@ tbody tr.clickable {
   padding: 8px 11px;
   background: #f5f6f3;
   border-radius: 5px;
-  font-size: 12px;
+  font-size: 14px;
   color: #55555e;
 }
 .section-schedule-strip b {
   margin-right: 7px;
   font:
-    11px Inter,
+    13px Inter,
     sans-serif;
   color: #477360;
 }
@@ -2025,7 +2025,7 @@ tbody tr.clickable {
   align-items: center;
 }
 .modal-head h2 {
-  font: 500 20px "Space Grotesk";
+  font: 600 23px "Space Grotesk";
   margin: 0;
 }
 .modal-head .eyebrow {
@@ -2047,7 +2047,7 @@ tbody tr.clickable {
   border-radius: 5px;
   background: white;
   padding: 9px 10px;
-  font-size: 13px;
+  font-size: 15px;
   color: #303038;
 }
 .field {
@@ -2057,7 +2057,7 @@ tbody tr.clickable {
   margin-bottom: 13px;
 }
 .field > span {
-  font-size: 12px;
+  font-size: 14px;
   color: #62626b;
 }
 .field textarea {
@@ -2078,7 +2078,7 @@ tbody tr.clickable {
   border-top: 1px solid #eee;
 }
 .checkbox-label {
-  font-size: 13px;
+  font-size: 15px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2091,11 +2091,11 @@ tbody tr.clickable {
   padding: 4px 0 18px;
 }
 .user-detail h3 {
-  font: 500 17px "Space Grotesk";
+  font: 600 20px "Space Grotesk";
   margin: 11px 0 3px;
 }
 .user-detail > p {
-  font-size: 12px;
+  font-size: 14px;
   color: #8a8a93;
   margin: 0 0 19px;
 }
@@ -2109,13 +2109,13 @@ tbody tr.clickable {
 .detail-grid b {
   padding: 10px 4px;
   border-bottom: 1px solid #eee;
-  font-size: 12px;
+  font-size: 14px;
 }
 .detail-grid span {
   color: #898992;
 }
 .detail-grid b {
-  font-weight: 500;
+  font-weight: 600;
 }
 .toast {
   position: fixed;
@@ -2129,14 +2129,14 @@ tbody tr.clickable {
   display: flex;
   gap: 9px;
   align-items: center;
-  font-size: 13px;
+  font-size: 15px;
   box-shadow: 0 8px 30px #0002;
 }
 .toast svg {
   color: #9bd5ae;
 }
 .form-error {
-  font-size: 12px;
+  font-size: 14px;
   color: #aa4939;
   background: #fff2ef;
   padding: 10px;
@@ -2161,7 +2161,7 @@ tbody tr.clickable {
   overflow: hidden;
 }
 .login-brand {
-  font: 500 13px Inter;
+  font: 600 15px Inter;
   letter-spacing: 1px;
   display: flex;
   align-items: center;
@@ -2185,7 +2185,7 @@ tbody tr.clickable {
   margin: 13px 0 18px;
 }
 .login-feature > p {
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.7;
   color: #d3e4dd;
   max-width: 410px;
@@ -2234,7 +2234,7 @@ tbody tr.clickable {
   border: 1px solid #ffffff39;
   border-radius: 20px;
   padding: 7px 10px;
-  font: 8px Inter;
+  font: 9px Inter;
   letter-spacing: 0.7px;
 }
 .tag-a {
@@ -2247,7 +2247,7 @@ tbody tr.clickable {
 }
 .login-visual-foot,
 .login-side-foot {
-  font: 11px Inter;
+  font: 13px Inter;
   letter-spacing: 0.6px;
   color: #b4d0c5;
   display: flex;
@@ -2268,16 +2268,16 @@ tbody tr.clickable {
   color: #24714f;
 }
 .login-card h2 {
-  font: 400 36px "Space Grotesk";
+  font: 500 41px "Space Grotesk";
   letter-spacing: -1.3px;
   margin: 0;
 }
 .login-card > .muted {
   margin: 8px 0 30px;
-  font-size: 14px;
+  font-size: 16px;
 }
 .login-card form label {
-  font-size: 12px;
+  font-size: 14px;
   color: #55555f;
   display: block;
   margin: 0 0 17px;
@@ -2290,7 +2290,7 @@ tbody tr.clickable {
   padding: 0 11px;
   display: block;
   margin-top: 7px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .login-card input::placeholder {
   color: #aaaab0;
@@ -2305,7 +2305,7 @@ tbody tr.clickable {
   gap: 7px;
   margin-top: 20px;
   color: #9999a1;
-  font-size: 11px;
+  font-size: 13px;
 }
 .login-side-foot {
   position: absolute;
@@ -2407,7 +2407,7 @@ tbody tr.clickable {
     padding-inline: 10px;
   }
   .crumb {
-    font-size: 12px;
+    font-size: 14px;
     gap: 5px;
   }
   .top-actions {
@@ -2418,10 +2418,10 @@ tbody tr.clickable {
     margin-bottom: 20px;
   }
   .page-heading h1 {
-    font-size: 29px;
+    font-size: 33px;
   }
   .page-heading p {
-    font-size: 13px;
+    font-size: 15px;
     line-height: 1.5;
   }
   .welcome-band {
@@ -2430,11 +2430,11 @@ tbody tr.clickable {
     margin-bottom: 26px;
   }
   .welcome-band h2 {
-    font-size: 25px;
+    font-size: 29px;
     max-width: 280px;
   }
   .welcome-band p {
-    font-size: 13px;
+    font-size: 15px;
     max-width: 285px;
   }
   .welcome-icon {
@@ -2445,7 +2445,7 @@ tbody tr.clickable {
     grid-template-columns: 1fr;
   }
   .section-title-row h2 {
-    font-size: 20px;
+    font-size: 23px;
   }
   .status-strip {
     align-items: flex-start;
@@ -2463,24 +2463,24 @@ tbody tr.clickable {
   }
   .risk-summary {
     padding: 12px;
-    font-size: 12px;
+    font-size: 14px;
   }
   .risk-summary b {
-    font-size: 20px;
+    font-size: 23px;
   }
   .panel-head {
     padding: 15px 14px;
     align-items: flex-start;
   }
   .panel-head h3 {
-    font-size: 14px;
+    font-size: 16px;
   }
   .panel-head p {
     max-width: 280px;
     line-height: 1.5;
   }
   .panel-head > .button {
-    font-size: 11px;
+    font-size: 13px;
     padding-inline: 10px;
   }
   .toolbar {
@@ -2497,7 +2497,7 @@ tbody tr.clickable {
     gap: 16px;
   }
   .tabbar button {
-    font-size: 12px;
+    font-size: 14px;
   }
   .detail-banner {
     padding: 17px;
@@ -2506,7 +2506,7 @@ tbody tr.clickable {
     flex-direction: column;
   }
   .detail-banner h2 {
-    font-size: 19px;
+    font-size: 22px;
   }
   .detail-banner-meta {
     flex-wrap: wrap;
@@ -2544,7 +2544,7 @@ tbody tr.clickable {
     padding: 15px 16px 18px;
   }
   .page-footer {
-    font-size: 8px;
+    font-size: 9px;
   }
   .login-page {
     display: block;
@@ -2562,12 +2562,12 @@ tbody tr.clickable {
     margin-bottom: 4px;
   }
   .login-feature h1 {
-    font-size: 39px;
+    font-size: 45px;
     letter-spacing: -1.7px;
     margin: 6px 0;
   }
   .login-feature > p {
-    font-size: 12px;
+    font-size: 14px;
     max-width: 300px;
     margin: 0;
   }
@@ -2575,7 +2575,7 @@ tbody tr.clickable {
     display: none;
   }
   .login-visual-foot {
-    font-size: 7px;
+    font-size: 8px;
   }
   .login-form-side {
     padding: 35px 23px;
@@ -2583,7 +2583,7 @@ tbody tr.clickable {
     justify-content: flex-start;
   }
   .login-card h2 {
-    font-size: 30px;
+    font-size: 35px;
   }
   .login-card > .muted {
     margin-bottom: 24px;
@@ -2602,7 +2602,7 @@ tbody tr.clickable {
     gap: 3px;
   }
   .notification-row > .text-action {
-    font-size: 11px;
+    font-size: 13px;
   }
   .risk-card {
     padding: 14px;
