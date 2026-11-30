@@ -1158,3 +1158,48 @@ a {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ---- Các ô nền sáng cũ nằm trong khối xanh: đổi sang xanh đậm để chữ sáng đọc được ---- */
+.result-stats > div,
+.total-grade,
+.risk-summary,
+.notification-unread {
+  background: var(--forest-deep) !important;
+  border-color: var(--forest-line) !important;
+  color: var(--on-forest) !important;
+}
+.result-stats :is(b, span),
+.total-grade :is(b, span, small, div),
+.risk-summary :is(span, small),
+.notification-unread :is(b, span, small, p, div) {
+  color: inherit !important;
+}
+.result-stats span,
+.notification-unread small {
+  color: var(--on-forest-muted) !important;
+}
+.result-stats .text-green {
+  color: var(--good) !important;
+}
+.result-stats .danger-text {
+  color: var(--bad) !important;
+}
+.risk-summary b {
+  color: var(--on-forest) !important;
+}
+.risk-summary-low b {
+  color: var(--good) !important;
+}
+.risk-summary-medium b {
+  color: var(--warn) !important;
+}
+.risk-summary-high b {
+  color: var(--bad) !important;
+}
+.notification-unread {
+  box-shadow: inset 4px 0 0 #ffffff;
+}
+
+.back-link {
+  color: #34332a !important;
+}
