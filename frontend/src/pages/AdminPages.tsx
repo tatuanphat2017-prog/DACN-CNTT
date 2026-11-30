@@ -25,7 +25,6 @@ import { request, send } from "../lib/api";
 import { date, num, roleName, riskName, cn } from "../lib/format";
 import {
   useLoad,
-  Status,
   SectionCard,
   Stat,
   RiskBadge,
@@ -1297,7 +1296,6 @@ export function ModelsPage({
 }
 
 export function AdminOverview({ session }: { session: Session }) {
-  const { data: health } = useLoad<Row>("/health", session.accessToken);
   const {
     data: trend,
     busy: trendBusy,
@@ -1334,15 +1332,6 @@ export function AdminOverview({ session }: { session: Session }) {
         <div className="welcome-icon">
           <Sparkles size={28} />
         </div>
-      </div>
-      <div className="status-strip">
-        <div className="status-head">
-          <span className="dot-green" />
-          TÌNH TRẠNG HỆ THỐNG
-        </div>
-        <Status label="Backend" value={health?.backend} />
-        <Status label="Cơ sở dữ liệu" value={health?.database} />
-        <Status label="Dịch vụ ML" value={health?.mlService} />
       </div>
       <Panel
         title="Tổng quan học kỳ"
