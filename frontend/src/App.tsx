@@ -52,7 +52,6 @@ import {
 } from "./pages/AdminPages";
 import {
   TimetablePage,
-  WeeklySchedulePage,
   ExamsPage,
   TranscriptPage,
 } from "./pages/StudentPlanningPages";
@@ -77,7 +76,6 @@ const menus = {
     ["Tổng quan", "overview", LayoutDashboard],
     ["Lớp học của tôi", "my-sections", GraduationCap],
     ["Thời khóa biểu", "timetable", CalendarDays],
-    ["Lịch học tuần này", "schedule", CalendarDays],
     ["Lịch thi & điểm thi", "exams", BookOpen],
     ["Bảng điểm & GPA", "transcript", Activity],
     ["Nguy cơ học tập", "my-risks", Activity],
@@ -385,7 +383,6 @@ function Content({
   if (nav === "warnings") return <WarningsPage session={session} />;
   if (nav === "my-sections") return <MySections session={session} />;
   if (nav === "timetable") return <TimetablePage session={session} />;
-  if (nav === "schedule") return <WeeklySchedulePage session={session} />;
   if (nav === "exams") return <ExamsPage session={session} />;
   if (nav === "transcript") return <TranscriptPage session={session} />;
   if (nav === "my-risks") return <MyRisks session={session} />;

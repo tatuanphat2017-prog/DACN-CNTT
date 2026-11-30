@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import type { Row, Session } from "../types";
 import { request, send } from "../lib/api";
-import { date, num, roleName, riskName, cn } from "../lib/format";
+import { date, hm, num, roleName, riskName, cn } from "../lib/format";
 import {
   useLoad,
   Status,
@@ -50,7 +50,23 @@ export function StudentDashboard({ session }: { session: Session }) {
     "/students/me/risks",
     session.accessToken,
   );
-  const scores = sections?.filter((s) => s.totalScore != null) || [];
+  // Lịch học (thứ, giờ, phòng, tòa, lầu) của học kỳ hiện tại để hiện trên thẻ lớp.
+  const { data: timetable } = useLoad<Row>(
+    "/students/me/timetable",
+    session.accessToken,
+  );
+  const scheduleOf = new Map<number, Row>(
+    (timetable?.items || []).map((i: Row) => [i.sectionId, i]),
+  );
+  const weekday = (n: number) =>
+    n === 8
+      ? "Chủ nhật"
+      : `Thứ ${n === 2 ? "hai" : n === 3 ? "ba" : n === 4 ? "tư" : n === 5 ? "năm" : n === 6 ? "sáu" : "bảy"}`;
+  // Tổng quan chỉ nói về học kỳ hiện tại; các học kỳ cũ xem ở "Lớp học của tôi" và "Bảng điểm".
+  const current = timetable?.semesterName
+    ? sections?.filter((s) => s.semesterName === timetable.semesterName)
+    : sections;
+  const scores = current?.filter((s) => s.totalScore != null) || [];
   const avg = scores.length
     ? scores.reduce((a, s) => a + Number(s.totalScore), 0) / scores.length
     : null;
@@ -69,7 +85,7 @@ export function StudentDashboard({ session }: { session: Session }) {
       <div className="stats-grid">
         <Stat
           label="LỚP ĐANG HỌC"
-          value={sections?.length ?? "—"}
+          value={current?.length ?? "—"}
           icon={<BookOpen />}
         />
         <Stat
@@ -96,27 +112,52 @@ export function StudentDashboard({ session }: { session: Session }) {
         <ErrorBox message={error} />
       ) : (
         <div className="section-grid">
-          {sections?.map((s) => (
-            <div className="student-course" key={s.sectionId}>
-              <div className="section-code">{s.sectionCode}</div>
-              <h3>{s.courseName}</h3>
-              <p>
-                {s.semesterName} · {s.lecturerName}
-              </p>
-              <div className="student-course-meta">
-                <span>
-                  Chuyên cần{" "}
-                  <b>
-                    {s.absentCount}/{s.totalSessions} vắng
-                  </b>
-                </span>
-                <span>
-                  Điểm tổng <b>{num(s.totalScore)}</b>
-                </span>
+          {current?.map((s) => {
+            const sch = scheduleOf.get(s.sectionId);
+            return (
+              <div className="student-course" key={s.sectionId}>
+                <div className="section-code">{s.sectionCode}</div>
+                <h3>{s.courseName}</h3>
+                <p>
+                  {s.semesterName} · {s.lecturerName}
+                </p>
+                {sch ? (
+                  <div className="course-schedule">
+                    <span>
+                      <b>
+                        {weekday(sch.weekday)} · {hm(sch.startTime)}–
+                        {hm(sch.endTime)}
+                      </b>
+                    </span>
+                    <span>
+                      Phòng <b>{sch.roomCode}</b> · Tòa {sch.building} · Tầng{" "}
+                      {sch.floor}
+                    </span>
+                    <em>
+                      Tiết {sch.startPeriod}–
+                      {sch.startPeriod + sch.periodCount - 1}
+                    </em>
+                  </div>
+                ) : (
+                  <div className="course-schedule">
+                    <em>Chưa xếp lịch học</em>
+                  </div>
+                )}
+                <div className="student-course-meta">
+                  <span>
+                    Chuyên cần{" "}
+                    <b>
+                      {s.absentCount}/{s.totalSessions} vắng
+                    </b>
+                  </span>
+                  <span>
+                    Điểm tổng <b>{num(s.totalScore)}</b>
+                  </span>
+                </div>
+                <RiskBadge level={s.riskLevel} />
               </div>
-              <RiskBadge level={s.riskLevel} />
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </>
