@@ -7,6 +7,17 @@
 | Phát | Backend (ASP.NET Core), Database (SQL Server), ML service, DevOps |
 | Huy | Frontend (React) |
 
+## Bản chạy thật (đã triển khai)
+
+| Thành phần | Địa chỉ | Nơi chạy |
+|---|---|---|
+| Giao diện web | https://dacn-web.onrender.com | Render (trang tĩnh) |
+| Backend API (Swagger) | https://dacn-api-8077.onrender.com | Render (Docker, Frankfurt) |
+| ML service | https://dacn-ml.onrender.com/health | Render (Docker, Frankfurt) |
+| Database | SQL Server trên MonsterASP.NET | Bật remote access, vùng EU |
+
+Gói miễn phí nên backend và ML service **ngủ sau 15 phút không dùng**, lần mở đầu chờ 30–60 giây. Trước khi demo, mở `https://dacn-api-8077.onrender.com/api/health` để đánh thức cả hai. Mô hình huấn luyện lại bị mất khi ML service khởi động lại (không có đĩa lưu trữ), hệ thống tự quay về mô hình ban đầu. Cách dựng lại từ đầu: [docs/DEPLOY.md](docs/DEPLOY.md) (file `render.yaml` ở thư mục gốc).
+
 ## Kiến trúc
 
 ```
