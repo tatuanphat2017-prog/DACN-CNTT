@@ -1,0 +1,1205 @@
+/*
+  Giao diện: nền Sand Beige, khối nội dung Forest Green, nút/chức năng Electric Purple.
+  File này nạp SAU styles.css nên ghi đè các màu cũ; đổi bảng màu chỉ cần sửa biến ở :root.
+*/
+:root {
+  --sand: #e9dfc8;
+  --sand-soft: #f1e9d6;
+  --sand-line: #d3c6a6;
+  --sand-ink: #2a2a22;
+  --forest: #1f4d3a;
+  --forest-deep: #183d2e;
+  --forest-line: #35705a;
+  --on-forest: #f3eedc;
+  --on-forest-muted: #bcd0c4;
+  --purple: #ffffff;
+  --purple-hover: #ece6d2;
+  --purple-soft: #ffffff;
+  --good: #8ff0b6;
+  --bad: #ffac9b;
+  --warn: #ffd78a;
+  font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+  font-weight: 500;
+  color: var(--sand-ink);
+  background: var(--sand);
+}
+body,
+.shell {
+  background: var(--sand);
+}
+.sidebar {
+  background: var(--sand-soft);
+  border-right-color: var(--sand-line);
+}
+.topbar {
+  background: #e9dfc8ee;
+  border-bottom-color: var(--sand-line);
+}
+.page-footer {
+  border-top-color: var(--sand-line);
+  color: #6e6a58;
+}
+.brand-sub,
+.side-label,
+.crumb,
+.user-mini-copy span {
+  color: #6e6a58;
+}
+.nav-item {
+  color: #3c3b30;
+}
+.nav-item:hover {
+  background: #e4d9bd;
+}
+.nav-item.active {
+  background: var(--forest);
+  color: var(--on-forest);
+}
+.nav-item.active svg {
+  color: var(--purple-soft);
+}
+.nav-count {
+  background: var(--purple);
+}
+
+/* ---- Khối nền trắng cũ -> Forest Green ---- */
+.panel,
+.stat-card,
+.section-card,
+.student-course,
+.year-gpa-card,
+.transcript-semester,
+.modal,
+.week-day,
+.tl-day,
+.chart-card,
+.kpi-tile {
+  background: var(--forest);
+  color: var(--on-forest);
+  border-color: var(--forest-line);
+}
+.panel-head,
+.toolbar {
+  border-bottom-color: var(--forest-line);
+}
+.welcome-band,
+.transcript-hero {
+  background: var(--forest-deep);
+}
+.panel
+  :is(
+    p,
+    span,
+    small,
+    td,
+    th,
+    h2,
+    h3,
+    h4,
+    b,
+    strong,
+    label,
+    div,
+    summary,
+    li,
+    dt,
+    dd
+  ),
+.stat-card :is(p, span, small, b, div),
+.section-card :is(p, span, small, b, div, h3),
+.student-course :is(p, span, small, b, div, h3),
+.year-gpa-card :is(span, small, b),
+.transcript-semester :is(p, span, small, td, th, b, div, summary),
+.modal :is(p, span, small, td, th, h2, h3, b, strong, label, div),
+.week-day :is(span, small, b, h4, div, header),
+.tl-day :is(span, small, b, h4, div),
+.chart-card :is(span, small, b, div, h3),
+.kpi-tile :is(span, small, b) {
+  color: inherit;
+}
+.stat-card .stat-label,
+.stat-card .stat-icon,
+.student-course .section-code,
+.section-card .section-code,
+.panel .eyebrow,
+.modal .eyebrow {
+  color: var(--on-forest-muted) !important;
+}
+.eyebrow {
+  color: #5b5640;
+}
+.welcome-band .eyebrow,
+.transcript-hero .eyebrow {
+  color: var(--on-forest-muted) !important;
+}
+.panel .muted,
+.modal .muted,
+.panel-head p,
+.panel small,
+.student-course p,
+.section-card p,
+.week-day small,
+.schedule-card small,
+.schedule-card > span,
+.semester-select span,
+.planner-caption span {
+  color: var(--on-forest-muted) !important;
+}
+.text-green {
+  color: #1f6a4a;
+}
+.danger-text {
+  color: #a8412c;
+}
+.panel .text-green,
+.modal .text-green,
+.transcript-semester .text-green {
+  color: var(--good) !important;
+}
+.panel .danger-text,
+.modal .danger-text,
+.transcript-semester .danger-text {
+  color: var(--bad) !important;
+}
+.state-active {
+  color: var(--good);
+}
+.state-inactive {
+  color: var(--bad);
+}
+
+/* bảng */
+thead {
+  background: var(--forest-deep);
+}
+th {
+  color: var(--on-forest-muted) !important;
+  border-bottom-color: var(--forest-line);
+}
+td {
+  border-bottom-color: #2d634f;
+}
+tbody tr:hover {
+  background: #265a45;
+}
+.week-day > header,
+.transcript-semester summary {
+  background: var(--forest-deep);
+}
+.schedule-card {
+  border-top-color: var(--forest-line);
+}
+.schedule-card h4,
+.student-course h3,
+.section-card h3 {
+  color: var(--on-forest) !important;
+}
+.schedule-room b {
+  color: var(--purple-soft) !important;
+}
+
+/* ô nhập, chọn: giữ nền sáng cho dễ đọc */
+input,
+select,
+textarea {
+  color: #1d1d1a;
+}
+.toolbar-select,
+.semester-select select,
+.warning-form select,
+.attendance-person select {
+  background: #fffaf0;
+  border-color: var(--sand-line);
+  color: #1d1d1a;
+}
+.panel .field label,
+.modal .field label {
+  color: var(--on-forest);
+}
+
+/* ---- Nút và chức năng: Electric Purple ---- */
+.button-primary {
+  background: var(--purple);
+  color: var(--forest);
+}
+.button-primary:hover {
+  background: var(--purple-hover);
+}
+.button-outline {
+  background: transparent;
+  border-color: var(--purple-soft);
+  color: var(--purple-soft);
+}
+.panel .button-outline,
+.modal .button-outline {
+  color: #ffffff;
+}
+.button-outline:hover {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: var(--forest);
+}
+.button-quiet {
+  color: inherit;
+}
+.text-action {
+  color: var(--purple-soft);
+}
+.text-action:hover {
+  color: #fff;
+}
+.filter-pills button {
+  background: transparent;
+  color: var(--on-forest);
+  border-color: var(--forest-line);
+}
+.filter-pills button.active {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: var(--forest);
+}
+.stat-alert .stat-icon {
+  color: var(--warn) !important;
+}
+a {
+  color: var(--forest);
+}
+
+/* ---- Màn hình sinh viên: thông tin lịch học trên thẻ lớp ---- */
+.course-schedule {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 2px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ffffff14;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.course-schedule b {
+  color: var(--purple-soft) !important;
+  font-weight: 700;
+}
+.course-schedule em {
+  font-style: normal;
+  color: var(--on-forest-muted) !important;
+}
+
+/* ---- Thời khóa biểu ---- */
+.planner-block-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 4px 0 12px;
+  padding: 0 20px;
+}
+.planner-block-title h4 {
+  margin: 0;
+  font:
+    600 18px "Be Vietnam Pro",
+    sans-serif;
+}
+.planner-block-title span {
+  font-size: 15px;
+  color: var(--on-forest-muted) !important;
+}
+.week-scroll {
+  overflow-x: auto;
+  padding: 0 20px 18px;
+}
+.week-scroll .week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(210px, 1fr));
+  gap: 12px;
+  min-width: 1500px;
+}
+.week-scroll .week-day > header b {
+  font-size: 17px;
+}
+.week-scroll .schedule-time {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--on-forest);
+}
+.week-scroll .schedule-card h4 {
+  font-size: 17px;
+}
+.week-scroll .schedule-card {
+  font-size: 15px;
+  gap: 6px;
+}
+.tl-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0 20px 12px;
+  font-size: 15px;
+  color: var(--on-forest-muted);
+}
+.tl-legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+.tl-scroll {
+  overflow-x: auto;
+  padding: 0 20px 20px;
+  scroll-behavior: smooth;
+}
+.tl-track {
+  display: flex;
+  gap: 10px;
+  min-width: max-content;
+}
+.tl-day {
+  flex: none;
+  width: 190px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--forest-deep);
+}
+.tl-day.empty {
+  width: 74px;
+}
+.tl-day > header {
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #153629;
+  font-size: 15px;
+}
+.tl-day > header b {
+  font-size: 16px;
+}
+.tl-day > header span {
+  font-size: 14px;
+  color: var(--on-forest-muted) !important;
+}
+.tl-day.today {
+  outline: 2px solid var(--purple);
+  outline-offset: 0;
+}
+.tl-day.today > header {
+  background: var(--purple);
+}
+.tl-day.today > header span {
+  color: var(--forest) !important;
+}
+.tl-month {
+  flex: none;
+  align-self: stretch;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font:
+    700 15px "Be Vietnam Pro",
+    sans-serif;
+  letter-spacing: 0.5px;
+  color: #5b5640;
+  padding: 4px 2px;
+}
+.tl-event {
+  padding: 10px;
+  border-top: 1px solid var(--forest-line);
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+}
+.tl-event .tl-time {
+  font-weight: 700;
+  font-size: 16px;
+}
+.tl-event b.tl-name {
+  font-size: 16px;
+  line-height: 1.3;
+}
+.tl-event .tl-place {
+  color: var(--purple-soft) !important;
+  font-weight: 700;
+}
+.tl-event small {
+  color: var(--on-forest-muted) !important;
+}
+.tl-tag {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 13px !important;
+  font-weight: 700;
+}
+.tl-event.done {
+  opacity: 0.6;
+}
+.tl-event.done .tl-tag {
+  background: #ffffff22;
+  color: var(--on-forest-muted) !important;
+}
+.tl-event.upcoming .tl-tag {
+  background: var(--purple);
+  color: var(--forest) !important;
+}
+.tl-none {
+  padding: 10px;
+  font-size: 14px;
+  color: var(--on-forest-muted) !important;
+}
+
+/* ---- Lịch thi, điểm thi ---- */
+.chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.chip-soon {
+  background: var(--purple);
+  color: var(--forest) !important;
+}
+.chip-done {
+  background: #ffffff22;
+  color: var(--on-forest) !important;
+}
+.chip-none {
+  background: #ffd78a33;
+  color: var(--warn) !important;
+}
+.score-big {
+  font:
+    700 18px "Be Vietnam Pro",
+    sans-serif;
+}
+
+/* ---- Bảng điểm: dashboard theo năm ---- */
+.year-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.year-tabs button {
+  border: 1px solid var(--forest);
+  background: transparent;
+  color: var(--forest);
+  border-radius: 99px;
+  padding: 9px 18px;
+  font-size: 16px;
+  font-weight: 700;
+  display: grid;
+  text-align: left;
+  gap: 1px;
+}
+.year-tabs button small {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.year-tabs button.active {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: var(--forest);
+}
+.year-tabs button.nodata {
+  opacity: 0.55;
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 15px;
+}
+.kpi-tile {
+  border: 1px solid var(--forest-line);
+  border-radius: 8px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 4px;
+}
+.kpi-tile span {
+  font-size: 14px;
+  letter-spacing: 0.6px;
+  color: var(--on-forest-muted) !important;
+}
+.kpi-tile b {
+  font:
+    600 35px "Be Vietnam Pro",
+    sans-serif;
+}
+.kpi-tile small {
+  font-size: 14px;
+  color: var(--on-forest-muted) !important;
+}
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 15px;
+}
+.chart-card {
+  border: 1px solid var(--forest-line);
+  border-radius: 8px;
+  padding: 18px 20px;
+}
+.chart-card h3 {
+  margin: 0 0 4px;
+  font:
+    600 18px "Be Vietnam Pro",
+    sans-serif;
+}
+.chart-card p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: var(--on-forest-muted) !important;
+}
+.chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.chart-svg text {
+  fill: var(--on-forest-muted);
+  font:
+    14px "Be Vietnam Pro",
+    sans-serif;
+}
+.chart-svg .bar {
+  fill: var(--purple-soft);
+}
+.chart-svg .bar.bad {
+  fill: #ff9c86;
+}
+.chart-svg .bar.nodata {
+  fill: #ffffff22;
+}
+.chart-svg .grid {
+  stroke: #ffffff26;
+  stroke-width: 1;
+}
+.chart-svg .line {
+  fill: none;
+  stroke: var(--purple-soft);
+  stroke-width: 3;
+}
+.chart-svg .dot {
+  fill: #fff;
+  stroke: var(--forest);
+  stroke-width: 3;
+}
+.chart-svg .val {
+  fill: var(--on-forest);
+  font-weight: 700;
+}
+.chart-empty {
+  padding: 30px 0;
+  text-align: center;
+  font-size: 15px;
+  color: var(--on-forest-muted);
+}
+
+@media (max-width: 900px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Nhãn mức rủi ro: giữ màu riêng (nền sáng, chữ đậm) trong mọi khối xanh */
+:root .risk-badge.risk-low,
+:root .risk-badge.risk-low * {
+  color: #1f6a4a !important;
+}
+:root .risk-badge.risk-medium,
+:root .risk-badge.risk-medium * {
+  color: #8a5d12 !important;
+}
+:root .risk-badge.risk-high,
+:root .risk-badge.risk-high * {
+  color: #a8412c !important;
+}
+:root .risk-badge.risk-none,
+:root .risk-badge.risk-none * {
+  color: #55555e !important;
+}
+.risk-badge.risk-none {
+  background: #f1ecdc;
+}
+.schedule-room span {
+  color: var(--on-forest) !important;
+}
+
+/* Ô thống kê của Admin */
+.admin-stat {
+  background: var(--forest-deep) !important;
+}
+:root .risk-stat-low,
+:root .risk-stat-low * {
+  color: #1f6a4a !important;
+}
+:root .risk-stat-medium,
+:root .risk-stat-medium * {
+  color: #8a5d12 !important;
+}
+:root .risk-stat-high,
+:root .risk-stat-high * {
+  color: #a8412c !important;
+}
+:root .risk-stat-none,
+:root .risk-stat-none * {
+  color: #55555e !important;
+}
+
+.year-trend :is(summary, b, span, small, div, p, td, th) {
+  color: inherit;
+}
+.topbar .today {
+  color: #4a4636;
+}
+
+/* Phần tử nền sáng nằm trong khối xanh: ép chữ tối để đọc được */
+.file-drop,
+.file-drop * {
+  color: #2a2a22 !important;
+}
+.active-label,
+.active-label * {
+  color: #1f6a4a !important;
+}
+.year-trend :is(summary, b, span, small, div, p) {
+  color: inherit !important;
+}
+
+.section-code,
+.subtle-count {
+  color: #5b5640;
+}
+.tabbar {
+  border-bottom-color: var(--sand-line);
+}
+.tabbar button {
+  color: #4a4636;
+}
+.tabbar button.tab-active {
+  border-color: var(--purple);
+  color: var(--purple);
+}
+.tabbar-in-panel {
+  background: var(--forest);
+  border-color: var(--forest-line);
+}
+.tabbar-in-panel button {
+  color: var(--on-forest-muted);
+}
+.tabbar-in-panel button.tab-active {
+  color: #fff;
+  border-color: var(--purple-soft);
+}
+.detail-banner {
+  background: var(--forest);
+  color: var(--on-forest);
+}
+.detail-banner :is(p, span, h2, b, small) {
+  color: inherit;
+}
+.detail-banner-meta span {
+  background: #ffffff1a;
+  border-color: var(--forest-line);
+}
+.session-row {
+  background: transparent;
+  border-bottom-color: var(--forest-line);
+  color: var(--on-forest);
+}
+.session-row :is(span, small, b) {
+  color: inherit !important;
+}
+.session-row small {
+  color: var(--on-forest-muted) !important;
+}
+.session-selected {
+  background: var(--purple);
+}
+.session-selected small {
+  color: var(--forest) !important;
+}
+.subtle-count + *,
+.section-title-row p {
+  color: #4a4636;
+}
+.session-row .session-number {
+  color: #2a2a22 !important;
+}
+
+/* Bôi đen chữ vẫn phải đọc được (trước đây nền nhạt + chữ sáng nên mất chữ) */
+::selection,
+*::selection {
+  background: var(--purple);
+  color: var(--forest);
+  -webkit-text-fill-color: var(--forest);
+}
+
+/* Dòng vị trí: Tòa - Lầu - Phòng, kế bên là Tiết */
+.place-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin: 6px 0 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #ffffff14;
+}
+.place-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 15px;
+  color: var(--on-forest);
+}
+.place-main span {
+  color: var(--on-forest-muted) !important;
+}
+.place-main b {
+  color: var(--purple-soft) !important;
+  font-weight: 700;
+}
+.period-chip {
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--purple);
+  color: var(--forest) !important;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.schedule-card small,
+.tl-event small {
+  color: var(--on-forest) !important;
+  opacity: 0.85;
+}
+.course-schedule .place-row {
+  background: #00000026;
+  margin: 2px 0 0;
+}
+
+/* ---- Hồ sơ cá nhân ---- */
+.user-mini-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 4px;
+  border-radius: 8px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.user-mini-link:hover {
+  background: #e4d9bd;
+}
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  background: var(--forest-deep);
+  color: var(--on-forest);
+  border-radius: 10px;
+  padding: 28px 34px;
+  margin-bottom: 15px;
+}
+.profile-hero h2 {
+  font:
+    500 35px "Be Vietnam Pro",
+    sans-serif;
+  margin: 6px 0;
+}
+.profile-hero p {
+  margin: 0;
+  color: var(--on-forest-muted);
+  font-size: 16px;
+}
+.profile-hero .eyebrow {
+  color: var(--on-forest-muted) !important;
+}
+.profile-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--purple);
+  color: var(--forest);
+  font:
+    600 37px "Be Vietnam Pro",
+    sans-serif;
+  flex: none;
+}
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px 21px 22px;
+}
+.profile-item {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #ffffff14;
+}
+.profile-item span {
+  font-size: 14px;
+  letter-spacing: 0.6px;
+  color: var(--on-forest-muted) !important;
+}
+.profile-item b {
+  font-size: 17px;
+  font-weight: 700;
+}
+.profile-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  padding: 18px 21px 8px;
+}
+.profile-form .field {
+  display: grid;
+  gap: 6px;
+}
+.profile-form .field:last-child {
+  grid-column: 1 / -1;
+}
+.profile-form .field span {
+  font-size: 15px;
+  color: var(--on-forest);
+}
+.profile-form input,
+.profile-form textarea {
+  width: 100%;
+  border: 1px solid var(--sand-line);
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #1d1d1a;
+  padding: 10px 12px;
+  font-size: 16px;
+  font-family: inherit;
+  resize: vertical;
+}
+.profile-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 21px 20px;
+}
+@media (max-width: 900px) {
+  .profile-grid,
+  .profile-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Màu trắng thay cho tím: chỉnh các chỗ nằm trên nền Sand Beige ---- */
+.button-primary {
+  border: 1px solid var(--forest);
+}
+.button-outline {
+  border-color: var(--forest);
+  color: var(--forest);
+}
+.panel .button-outline,
+.modal .button-outline {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+.button-outline:hover,
+.panel .button-outline:hover,
+.modal .button-outline:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--forest);
+}
+.text-action {
+  color: var(--forest);
+}
+.panel .text-action,
+.modal .text-action {
+  color: #ffffff;
+}
+.year-tabs button.active {
+  background: #ffffff;
+  border-color: var(--forest);
+  color: var(--forest);
+  box-shadow: 0 0 0 2px var(--forest);
+}
+.tabbar button.tab-active {
+  border-color: var(--forest);
+  color: var(--forest);
+}
+.tabbar-in-panel button.tab-active {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+.nav-count {
+  background: var(--forest);
+  color: #ffffff;
+}
+.period-chip,
+.chip-soon,
+.tl-event.upcoming .tl-tag {
+  border: 1px solid var(--forest);
+}
+
+/* Chữ phụ trên nền Sand Beige (trang đăng nhập) */
+.muted {
+  color: #5b5640;
+}
+.panel .muted,
+.modal .muted,
+.student-course .muted,
+.transcript-semester .muted,
+.tl-day .muted {
+  color: var(--on-forest-muted) !important;
+}
+.login-security,
+.login-side-foot,
+.login-panel .muted,
+.login-form .muted {
+  color: #5b5640 !important;
+}
+.tl-day.today > header,
+.tl-day.today > header * {
+  color: var(--forest) !important;
+}
+.import-hint,
+.import-hint * {
+  color: #2a2a22 !important;
+}
+.empty :is(span, p, small) {
+  color: #5b5640 !important;
+}
+.panel .empty :is(span, p, small),
+.modal .empty :is(span, p, small) {
+  color: var(--on-forest-muted) !important;
+}
+
+/* ---- Chữ phụ đậm hơn để dễ đọc ---- */
+:root {
+  --on-forest-muted: #d6e5dc;
+}
+.page-heading p,
+.sidebar-help,
+.sidebar-help span,
+.brand-sub,
+.side-label,
+.user-mini-copy span,
+.crumb,
+.crumb strong,
+.topbar .today,
+.page-footer,
+.page-footer span {
+  color: #34332a !important;
+}
+.suggestions,
+.suggestions li,
+.risk-card li {
+  color: var(--on-forest) !important;
+}
+.week-day > header span,
+.transcript-semester summary span,
+.transcript-semester summary div > span {
+  color: var(--on-forest-muted) !important;
+}
+
+/* Đường dẫn "Không gian học tập" bấm về trang chính */
+.crumb-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit !important;
+  cursor: pointer;
+}
+.crumb-link:hover {
+  text-decoration: underline;
+}
+
+/* Lịch dạy hôm nay (giảng viên) */
+.today-list {
+  display: grid;
+}
+.today-row {
+  display: grid;
+  grid-template-columns: 170px 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 21px;
+  border: 0;
+  border-bottom: 1px solid var(--forest-line);
+  background: transparent;
+  color: var(--on-forest);
+  text-align: left;
+  cursor: pointer;
+}
+.today-row:last-child {
+  border-bottom: 0;
+}
+.today-row:hover {
+  background: #265a45;
+}
+.today-row :is(b, span, small) {
+  color: inherit !important;
+}
+.today-time {
+  font-size: 17px;
+  font-weight: 700;
+}
+.today-name {
+  display: grid;
+  gap: 2px;
+  font-weight: 600;
+}
+.today-name small {
+  color: var(--on-forest-muted) !important;
+  font-weight: 500;
+}
+.today-room b {
+  font-weight: 700;
+}
+@media (max-width: 900px) {
+  .today-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+.side-note {
+  color: #34332a !important;
+}
+
+/* Ô số buổi vắng: vẫn là con số, bấm vào xem tất cả các buổi */
+.absent-link {
+  min-width: 38px;
+  border: 1px solid #ffffff80;
+  background: #ffffff1f;
+  color: #ffffff !important;
+  border-radius: 99px;
+  padding: 3px 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.absent-link:hover {
+  background: #ffffff;
+  color: var(--forest) !important;
+}
+
+/* Cửa sổ điểm danh của một sinh viên */
+.att-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 21px 12px;
+}
+.att-chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.modal .att-chip {
+  color: #1d1d1a !important;
+}
+.att-Present {
+  background: #cdeedd;
+}
+.att-Absent {
+  background: #ffd3c8;
+}
+.att-Late {
+  background: #ffe7ae;
+}
+.att-Excused {
+  background: #d6e2ff;
+}
+.modal .att-Pending {
+  background: #ffffff26;
+  color: var(--on-forest-muted) !important;
+}
+
+/* Thống kê số tài khoản (Admin) */
+.user-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 15px;
+}
+.toolbar-count {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--on-forest-muted);
+}
+@media (max-width: 900px) {
+  .user-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- Các ô nền sáng cũ nằm trong khối xanh: đổi sang xanh đậm để chữ sáng đọc được ---- */
+.result-stats > div,
+.total-grade,
+.risk-summary,
+.notification-unread {
+  background: var(--forest-deep) !important;
+  border-color: var(--forest-line) !important;
+  color: var(--on-forest) !important;
+}
+.result-stats :is(b, span),
+.total-grade :is(b, span, small, div),
+.risk-summary :is(span, small),
+.notification-unread :is(b, span, small, p, div) {
+  color: inherit !important;
+}
+.result-stats span,
+.notification-unread small {
+  color: var(--on-forest-muted) !important;
+}
+.result-stats .text-green {
+  color: var(--good) !important;
+}
+.result-stats .danger-text {
+  color: var(--bad) !important;
+}
+.risk-summary b {
+  color: var(--on-forest) !important;
+}
+.risk-summary-low b {
+  color: var(--good) !important;
+}
+.risk-summary-medium b {
+  color: var(--warn) !important;
+}
+.risk-summary-high b {
+  color: var(--bad) !important;
+}
+.notification-unread {
+  box-shadow: inset 4px 0 0 #ffffff;
+}
+
+.back-link {
+  color: #34332a !important;
+}

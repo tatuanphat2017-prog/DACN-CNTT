@@ -51,6 +51,14 @@ services:
       ml-service:
         condition: service_healthy
 
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      backend:
+        condition: service_started
+
 volumes:
   sqlserver-data:
   ml-models:

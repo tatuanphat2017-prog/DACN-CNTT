@@ -184,6 +184,38 @@ public class UsersController(AppDbContext db, IPasswordHasher<User> hasher, ICur
         return NoContent();
     }
 
+    /// <summary>
+    /// Xóa tài khoản giảng viên hoặc sinh viên chưa có dữ liệu học tập (nhập nhầm, tạo thử). Sinh viên đã đăng ký lớp,
+    /// giảng viên đã được phân lớp hoặc đã gửi cảnh báo trả 409 (hãy khóa tài khoản thay vì xóa để giữ lịch sử).
+    /// Không xóa chính mình, không xóa tài khoản quản trị.
+    /// </summary>
+    [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var user = await db.Users.Include(u => u.Student).Include(u => u.Lecturer).FirstOrDefaultAsync(u => u.Id == id);
+        if (user is null)
+            return NotFound();
+        if (id == current.UserId)
+            return InvalidField("Id", "Không thể xóa tài khoản của chính mình");
+        if (user.Role == UserRole.Admin)
+            return InvalidField("Id", "Không thể xóa tài khoản quản trị");
+
+        if (user.Student is not null && await db.Enrollments.AnyAsync(e => e.StudentId == user.Student.Id))
+            return ConflictProblem("Sinh viên đã có dữ liệu học tập (đăng ký lớp), không xóa được. Hãy khóa tài khoản thay vì xóa");
+        if (user.Lecturer is not null
+            && (await db.CourseSections.AnyAsync(c => c.LecturerId == user.Lecturer.Id)
+                || await db.Warnings.AnyAsync(w => w.LecturerId == user.Lecturer.Id)))
+            return ConflictProblem("Giảng viên đã được phân công lớp hoặc đã gửi cảnh báo, không xóa được. Hãy khóa tài khoản thay vì xóa");
+
+        db.Users.Remove(user);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
     private static UserDetail ToDetail(User u) =>
         new(u.Id, u.Username, u.FullName, u.Email, u.Role, u.IsActive, u.CreatedAt,
             u.Student is null ? null : new StudentProfile(u.Student.StudentCode, u.Student.DepartmentId, u.Student.ClassName, u.Student.EnrollmentYear),
