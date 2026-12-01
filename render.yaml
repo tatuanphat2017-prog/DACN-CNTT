@@ -1,0 +1,70 @@
+# Render Blueprint: dựng 3 dịch vụ (ML, backend, frontend) từ repo này.
+# Database nằm ở MonsterASP.NET (không khai báo ở đây). Các giá trị bí mật (sync: false) nhập tay trên trang Render, KHÔNG ghi vào file.
+# Hướng dẫn từng bước: docs/DEPLOY.md
+
+services:
+  - type: web
+    name: dacn-ml
+    runtime: docker
+    dockerfilePath: ./ml-service/Dockerfile
+    dockerContext: ./ml-service
+    region: frankfurt
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      # Khóa bảo vệ ML service: Render tự sinh, backend đọc lại đúng giá trị này
+      - key: ML_API_KEY
+        generateValue: true
+      - key: PORT
+        value: "8000"
+
+  - type: web
+    name: dacn-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    region: frankfurt
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # Chuỗi kết nối của database MonsterASP.NET: nhập tay trên Render
+      - key: ConnectionStrings__Default
+        sync: false
+      - key: Jwt__Key
+        generateValue: true
+      - key: Seed__AdminPassword
+        sync: false
+      # Có giá trị này thì lần chạy đầu sẽ nạp dữ liệu demo (120 sinh viên...). Bỏ trống thì chỉ có tài khoản admin
+      - key: Seed__DemoPassword
+        sync: false
+      # Địa chỉ ML service, ví dụ https://dacn-ml.onrender.com
+      - key: MlService__BaseUrl
+        sync: false
+      - key: MlService__ApiKey
+        fromService:
+          type: web
+          name: dacn-ml
+          envVarKey: ML_API_KEY
+      # Địa chỉ trang frontend được phép gọi API, ví dụ https://dacn-web.onrender.com
+      - key: Cors__Origins__0
+        sync: false
+
+  - type: web
+    name: dacn-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      # Địa chỉ backend, ví dụ https://dacn-api.onrender.com/api
+      - key: VITE_API_BASE
+        sync: false
+    routes:
+      # Trang React tự chuyển trang: mọi đường dẫn đều trả về index.html
+      - type: rewrite
+        source: /*
+        destination: /index.html
