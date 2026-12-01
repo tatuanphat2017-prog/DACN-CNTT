@@ -117,7 +117,9 @@ Chi tiết ML service (thuật toán, API, cách chạy): [ml-service/README.md]
 |---|---|---|
 | Test đơn vị .NET (59) | `dotnet test backend/DACN.Tests` | công thức điểm, quy đổi GPA, nhãn và gợi ý rủi ro, quy ước tiết học và năm học |
 | Test ML service (41) | `cd ml-service && pytest tests -q` | huấn luyện, dự đoán, giải thích, tính đơn điệu, khóa API |
-| Test tích hợp API (443) | `python tests/api/test_*.py` (hệ thống đang chạy) | từng chức năng: đúng, sai, trùng, sai quyền; xem [tests/api/README.md](tests/api/README.md) |
+| Test tích hợp API (487) | `python tests/api/test_*.py` (hệ thống đang chạy) | từng chức năng: đúng, sai, trùng, sai quyền; xem [tests/api/README.md](tests/api/README.md) |
+
+**CI (GitHub Actions):** file [.github/workflows/ci.yml](.github/workflows/ci.yml) tự chạy mỗi khi push lên `main`, `develop`, các nhánh `feature/*`, `docs/*`, `fix/*` và khi mở Pull Request vào `main` hoặc `develop`: build và test .NET, pytest ML service, build frontend, rồi dựng cả hệ thống bằng Docker Compose và chạy toàn bộ test tích hợp API. Kết quả xem ở tab **Actions** trên GitHub.
 
 ## Database & migration (backend)
 
