@@ -1215,3 +1215,14 @@ a {
   color: #625d4d;
   opacity: 1;
 }
+
+/* ---- Chữ thường không giãn cách; đoạn văn không để rớt một chữ ở dòng cuối ---- */
+.subtle-count {
+  letter-spacing: normal;
+}
+p {
+  text-wrap: pretty;
+}
+.welcome-band p {
+  text-wrap: balance;
+}
