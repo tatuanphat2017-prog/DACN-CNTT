@@ -1203,3 +1203,15 @@ a {
 .back-link {
   color: #34332a !important;
 }
+
+/* ---- Ô tìm kiếm: nền sáng để chữ gợi ý đủ tương phản ---- */
+.panel .searchbox,
+.searchbox {
+  background: #fffaf0;
+  border-color: var(--sand-line);
+  color: #55503f;
+}
+.searchbox input::placeholder {
+  color: #625d4d;
+  opacity: 1;
+}
