@@ -52,6 +52,17 @@ export function SectionsPage({
     session.accessToken,
   );
   const rows = Array.isArray(data) ? data : data?.items || [];
+  const { data: semesters } = useLoad<Row[]>("/semesters", session.accessToken);
+  // Trạng thái lớp suy ra từ ngày bắt đầu và kết thúc của học kỳ
+  const teachingStatus = (semesterId: number) => {
+    const semester = semesters?.find((s) => s.id === semesterId);
+    if (!semester) return "—";
+    const today = new Date().toLocaleDateString("sv-SE"); // yyyy-MM-dd theo giờ máy
+    if (semester.endDate < today)
+      return <span className="text-muted">Hoàn thành giảng dạy</span>;
+    if (semester.startDate > today) return "Chưa bắt đầu";
+    return <span className="state-active">Đang giảng dạy</span>;
+  };
   const [query, setQuery] = useState(""),
     [edit, setEdit] = useState<Row | null | false>(false),
     [notice, setNotice] = useState("");
@@ -112,6 +123,11 @@ export function SectionsPage({
             { key: "semesterName", label: "HỌC KỲ" },
             { key: "lecturerName", label: "GIẢNG VIÊN" },
             { key: "studentCount", label: "SĨ SỐ" },
+            {
+              key: "semesterId",
+              label: "TRẠNG THÁI",
+              render: teachingStatus,
+            },
             {
               key: "actions",
               label: "",
