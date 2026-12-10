@@ -81,6 +81,17 @@
 | `POST` | `/api/sections/{id}/students` | Admin | Thêm sinh viên vào lớp. Sinh viên đã có trong lớp được bỏ qua, không báo lỗi. Id không tồn tại hoặc bị khóa trả 400. PriorGpa của từng sinh viên được tính tự động từ các học kỳ đã kết thúc trước học kỳ của lớp. |
 | `DELETE` | `/api/sections/{id}/students/{enrollmentId}` | Admin | Xóa sinh viên khỏi lớp (xóa luôn điểm danh, điểm, dự đoán rủi ro, cảnh báo của sinh viên trong lớp). |
 
+## Đề nghị thêm sinh viên vào lớp
+
+Giảng viên gửi thông tin sinh viên, Admin duyệt hoặc từ chối.
+
+| Method | Đường dẫn | Quyền | Mô tả |
+|---|---|---|---|
+| `GET` | `/api/enrollment-requests` | Admin hoặc Lecturer | Danh sách đề nghị, lọc theo `status` (Pending, Approved, Rejected) và `sectionId`. Giảng viên chỉ thấy đề nghị của lớp mình dạy. |
+| `POST` | `/api/enrollment-requests` | Admin hoặc Lecturer | Gửi đề nghị (sectionId, studentCode, fullName, email, className, enrollmentYear). Chưa tạo tài khoản. Trả 409 nếu học kỳ đã kết thúc, sinh viên đã trong lớp hoặc đã có đề nghị đang chờ. |
+| `POST` | `/api/enrollment-requests/{id}/approve` | Admin | Duyệt. Sinh viên chưa có tài khoản thì tạo (username = mã sinh viên, mật khẩu ban đầu `123456789`, đổi bằng cấu hình `Requests:InitialPassword`) rồi thêm vào lớp; đã có thì chỉ thêm vào lớp. |
+| `POST` | `/api/enrollment-requests/{id}/reject` | Admin | Từ chối, bắt buộc có `reason`. |
+
 ## Nhập Excel
 
 | Method | Đường dẫn | Quyền | Mô tả |

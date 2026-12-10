@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import type { Row, Session } from "../types";
+import { SectionRequests } from "./RequestPages";
 import { request, send } from "../lib/api";
 import { date, hm, num, roleName, riskName, cn } from "../lib/format";
 import {
@@ -674,7 +675,20 @@ export function SectionDetail({
       ) : error ? (
         <ErrorBox message={error} />
       ) : tab === "students" ? (
-        <SectionStudents session={session} section={section} notice={notice} />
+        <>
+          {role === "Lecturer" && (
+            <SectionRequests
+              session={session}
+              section={section}
+              notice={notice}
+            />
+          )}
+          <SectionStudents
+            session={session}
+            section={section}
+            notice={notice}
+          />
+        </>
       ) : tab === "attendance" ? (
         <Attendance session={session} section={section} notice={notice} />
       ) : tab === "grades" ? (
