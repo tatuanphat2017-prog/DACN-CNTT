@@ -301,9 +301,6 @@ export default function App() {
         <div className="page-wrap">
           <div className="page-heading">
             <div>
-              <div className="eyebrow">
-                {roleName[role].toUpperCase()} · CỔNG HỌC TẬP
-              </div>
               <h1>{pageTitle}</h1>
               <p>
                 {section

@@ -75,7 +75,6 @@ export function StudentDashboard({ session }: { session: Session }) {
     <>
       <div className="welcome-band student-band">
         <div>
-          <div className="eyebrow light">TỔNG QUAN CÁ NHÂN</div>
           <h2>Tiến bộ bắt đầu từ hôm nay.</h2>
           <p>Đây là bức tranh hiện tại về các lớp học và hoạt động của bạn.</p>
         </div>
