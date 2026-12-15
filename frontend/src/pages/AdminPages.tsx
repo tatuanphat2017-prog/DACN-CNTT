@@ -1396,7 +1396,6 @@ export function AdminOverview({ session }: { session: Session }) {
     <>
       <div className="welcome-band">
         <div>
-          <div className="eyebrow light">TỔNG QUAN ĐÀO TẠO</div>
           <h2>Theo dõi chất lượng học tập.</h2>
           <p>
             Chọn học kỳ để xem kết quả; các giá trị chưa có điểm cuối kỳ được

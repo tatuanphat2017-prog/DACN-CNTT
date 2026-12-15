@@ -90,7 +90,8 @@ public class StudentPortalController(AppDbContext db, ICurrentUser user, RiskSer
             .Select(e => new MySectionItem(e.CourseSectionId, e.CourseSection.Code, e.CourseSection.Course.Name,
                 e.CourseSection.Semester.Name, e.CourseSection.Lecturer.User.FullName,
                 e.AttendanceRecords.Count(r => r.Status == AttendanceStatus.Absent), e.CourseSection.TotalSessions, e.TotalScore,
-                e.RiskPredictions.OrderByDescending(p => p.PredictedAt).Select(p => (RiskLevel?)p.RiskLevel).FirstOrDefault()))
+                e.RiskPredictions.OrderByDescending(p => p.PredictedAt).Select(p => (RiskLevel?)p.RiskLevel).FirstOrDefault(),
+                e.IsPassed != null))
             .ToListAsync());
     }
 
@@ -110,7 +111,7 @@ public class StudentPortalController(AppDbContext db, ICurrentUser user, RiskSer
                 Item = new MySectionItem(e.CourseSectionId, e.CourseSection.Code, e.CourseSection.Course.Name,
                     e.CourseSection.Semester.Name, e.CourseSection.Lecturer.User.FullName,
                     e.AttendanceRecords.Count(r => r.Status == AttendanceStatus.Absent), e.CourseSection.TotalSessions, e.TotalScore,
-                    e.RiskPredictions.OrderByDescending(p => p.PredictedAt).Select(p => (RiskLevel?)p.RiskLevel).FirstOrDefault()),
+                    e.RiskPredictions.OrderByDescending(p => p.PredictedAt).Select(p => (RiskLevel?)p.RiskLevel).FirstOrDefault(), e.IsPassed != null),
                 Weights = new SectionWeights(e.CourseSection.AttendanceWeight, e.CourseSection.AssignmentWeight,
                     e.CourseSection.MidtermWeight, e.CourseSection.FinalWeight),
                 e.AttendanceScore, e.AssignmentScore, e.MidtermScore, e.FinalScore, e.TotalScore, e.IsPassed,
@@ -143,16 +144,45 @@ public class StudentPortalController(AppDbContext db, ICurrentUser user, RiskSer
             .Select(p => new
             {
                 p.Enrollment.CourseSectionId, p.Enrollment.CourseSection.Code, p.Enrollment.CourseSection.Course.Name,
-                p.Probability, p.RiskLevel, p.TopFactors, p.PredictedAt,
+                p.Probability, p.RiskLevel, p.TopFactors, p.PredictedAt, p.MissingInputs,
             })
             .ToListAsync();
 
         return Ok(rows.Select(r =>
         {
             var factors = RiskService.ParseFactors(r.TopFactors);
-            return new MyRisk(r.CourseSectionId, r.Code, r.Name, r.Probability, r.RiskLevel, factors, RiskText.Suggestions(r.RiskLevel, factors), r.PredictedAt);
+            return new MyRisk(r.CourseSectionId, r.Code, r.Name, r.Probability, r.RiskLevel, factors, RiskText.Suggestions(r.RiskLevel, factors), r.PredictedAt,
+                RiskService.ParseMissing(r.MissingInputs));
         }).ToList());
     }
+
+    /// <summary>
+    /// Sinh viên tự dự đoán nguy cơ rớt của mình trong một lớp, không cần giảng viên chạy trước và không cần có đủ điểm:
+    /// dùng chuyên cần và các điểm đã có, điểm nào chưa có thì bỏ qua (kết quả ghi rõ thiếu gì ở MissingInputs).
+    /// Kết quả được lưu vào lịch sử dự đoán nhưng không tự gửi cảnh báo. Trả 404 nếu không đăng ký lớp, 409 nếu môn đã có kết quả cuối kỳ,
+    /// 400 nếu lớp chưa điểm danh buổi nào, 503 nếu ML service không khả dụng.
+    /// </summary>
+    [HttpPost("sections/{sectionId:int}/predict")]
+    [ProducesResponseType<MyRisk>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> Predict(int sectionId) => RunAsync(async () =>
+    {
+        if (await user.GetStudentIdAsync() is not { } studentId)
+            return Forbid();
+
+        var enrollment = await db.Enrollments.AsNoTracking().Where(e => e.StudentId == studentId && e.CourseSectionId == sectionId)
+            .Select(e => new { e.Id, e.IsPassed, e.CourseSection.Code, e.CourseSection.Course.Name }).FirstOrDefaultAsync();
+        if (enrollment is null)
+            return NotFound();
+        if (enrollment.IsPassed is not null)
+            return ConflictProblem("Môn này đã có kết quả cuối kỳ nên không cần dự đoán nữa");
+
+        var p = await risk.PredictEnrollmentAsync(sectionId, enrollment.Id);
+        var factors = RiskService.ParseFactors(p.TopFactors);
+        return Ok(new MyRisk(sectionId, enrollment.Code, enrollment.Name, p.Probability, p.RiskLevel, factors,
+            RiskText.Suggestions(p.RiskLevel, factors), p.PredictedAt, RiskService.ParseMissing(p.MissingInputs)));
+    });
 
     /// <summary>
     /// Thời khóa biểu hằng tuần của một học kỳ: môn, giảng viên, thứ, tiết, giờ học, phòng, tòa, lầu. Sắp theo thứ rồi tiết.

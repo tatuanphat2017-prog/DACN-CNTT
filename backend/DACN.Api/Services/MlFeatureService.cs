@@ -11,9 +11,9 @@ public class MlFeatureService(AppDbContext db)
     /// <summary>
     /// Đặc trưng hiện tại của các sinh viên trong lớp (dùng khi dự đoán): tỷ lệ vắng/trễ tính trên các buổi đã điểm danh của từng sinh viên.
     /// </summary>
-    public async Task<List<MlFeatures>> CurrentFeaturesAsync(int sectionId)
+    public async Task<List<MlFeatures>> CurrentFeaturesAsync(int sectionId, int? enrollmentId = null)
     {
-        var rows = await db.Enrollments.AsNoTracking().Where(e => e.CourseSectionId == sectionId)
+        var rows = await db.Enrollments.AsNoTracking().Where(e => e.CourseSectionId == sectionId && (enrollmentId == null || e.Id == enrollmentId))
             .OrderBy(e => e.Id)
             .Select(e => new
             {

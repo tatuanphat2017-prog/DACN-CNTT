@@ -29,3 +29,10 @@ export const periodsOf = (start?: string | null, end?: string | null) => {
   const to = Math.round((minutes(end) - 465) / 50) + 1;
   return from >= 1 && to >= from ? { from, to } : null;
 };
+
+/** Tên dễ đọc của các đầu vào dự đoán có thể chưa có. */
+export const missingNames: Record<string, string> = {
+  assignment_score: "điểm bài tập",
+  midterm_score: "điểm giữa kỳ",
+  prior_gpa: "GPA các kỳ trước",
+};

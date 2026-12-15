@@ -21,8 +21,17 @@ import {
   X,
 } from "lucide-react";
 import type { Row, Session } from "../types";
+import { SectionRequests } from "./RequestPages";
 import { request, send } from "../lib/api";
-import { date, hm, num, roleName, riskName, cn } from "../lib/format";
+import {
+  date,
+  hm,
+  num,
+  roleName,
+  riskName,
+  cn,
+  missingNames,
+} from "../lib/format";
 import {
   useLoad,
   Status,
@@ -51,6 +60,17 @@ export function SectionsPage({
     session.accessToken,
   );
   const rows = Array.isArray(data) ? data : data?.items || [];
+  const { data: semesters } = useLoad<Row[]>("/semesters", session.accessToken);
+  // Trạng thái lớp suy ra từ ngày bắt đầu và kết thúc của học kỳ
+  const teachingStatus = (semesterId: number) => {
+    const semester = semesters?.find((s) => s.id === semesterId);
+    if (!semester) return "—";
+    const today = new Date().toLocaleDateString("sv-SE"); // yyyy-MM-dd theo giờ máy
+    if (semester.endDate < today)
+      return <span className="text-muted">Hoàn thành giảng dạy</span>;
+    if (semester.startDate > today) return "Chưa bắt đầu";
+    return <span className="state-active">Đang giảng dạy</span>;
+  };
   const [query, setQuery] = useState(""),
     [edit, setEdit] = useState<Row | null | false>(false),
     [notice, setNotice] = useState("");
@@ -111,6 +131,11 @@ export function SectionsPage({
             { key: "semesterName", label: "HỌC KỲ" },
             { key: "lecturerName", label: "GIẢNG VIÊN" },
             { key: "studentCount", label: "SĨ SỐ" },
+            {
+              key: "semesterId",
+              label: "TRẠNG THÁI",
+              render: teachingStatus,
+            },
             {
               key: "actions",
               label: "",
@@ -674,7 +699,20 @@ export function SectionDetail({
       ) : error ? (
         <ErrorBox message={error} />
       ) : tab === "students" ? (
-        <SectionStudents session={session} section={section} notice={notice} />
+        <>
+          {role === "Lecturer" && (
+            <SectionRequests
+              session={session}
+              section={section}
+              notice={notice}
+            />
+          )}
+          <SectionStudents
+            session={session}
+            section={section}
+            notice={notice}
+          />
+        </>
       ) : tab === "attendance" ? (
         <Attendance session={session} section={section} notice={notice} />
       ) : tab === "grades" ? (
@@ -1423,6 +1461,11 @@ export function RiskPage({
                   render: (v) => <RiskBadge level={v} />,
                 },
                 {
+                  key: "missingInputs",
+                  label: "DỮ LIỆU",
+                  render: (v: string[]) => <MissingNote missing={v} />,
+                },
+                {
                   key: "topFactors",
                   label: "YẾU TỐ CHÍNH",
                   render: (v) => (
@@ -1480,6 +1523,19 @@ export function RiskPage({
         )}
       </Panel>
     </>
+  );
+}
+
+/** Dự đoán vẫn chạy khi thiếu điểm; chỉ cần nói rõ đang thiếu gì để người xem biết độ chắc chắn. */
+export function MissingNote({ missing }: { missing?: string[] }) {
+  if (!missing?.length) return <span className="muted">Đủ dữ liệu</span>;
+  return (
+    <span
+      className="muted"
+      title={`Dự đoán dựa trên dữ liệu hiện có. Chưa có: ${missing.map((m) => missingNames[m] || m).join(", ")}`}
+    >
+      Chưa có {missing.map((m) => missingNames[m] || m).join(", ")}
+    </span>
   );
 }
 

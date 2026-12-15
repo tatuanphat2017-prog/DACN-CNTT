@@ -19,6 +19,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ModelVersion> ModelVersions => Set<ModelVersion>();
     public DbSet<RiskPrediction> RiskPredictions => Set<RiskPrediction>();
     public DbSet<Warning> Warnings => Set<Warning>();
+    public DbSet<EnrollmentRequest> EnrollmentRequests => Set<EnrollmentRequest>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -144,6 +145,20 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             });
         });
 
+        modelBuilder.Entity<EnrollmentRequest>(e =>
+        {
+            e.Property(x => x.StudentCode).HasMaxLength(20);
+            e.Property(x => x.FullName).HasMaxLength(100);
+            e.Property(x => x.Email).HasMaxLength(100);
+            e.Property(x => x.ClassName).HasMaxLength(50);
+            e.Property(x => x.RejectReason).HasMaxLength(300);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            // Mỗi sinh viên chỉ có một đề nghị đang chờ trong một lớp
+            e.HasIndex(x => new { x.CourseSectionId, x.StudentCode }).IsUnique().HasFilter("[Status] = 'Pending'");
+            e.HasOne(x => x.CourseSection).WithMany()
+                .HasForeignKey(x => x.CourseSectionId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<AttendanceSession>(e =>
         {
             e.HasIndex(x => new { x.CourseSectionId, x.SessionNo }).IsUnique();
@@ -173,6 +188,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<RiskPrediction>(e =>
         {
             e.Property(x => x.RiskLevel).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.MissingInputs).HasMaxLength(100);
             e.HasIndex(x => new { x.EnrollmentId, x.PredictedAt });
             e.HasOne(x => x.Enrollment).WithMany(en => en.RiskPredictions)
                 .HasForeignKey(x => x.EnrollmentId).OnDelete(DeleteBehavior.Cascade);

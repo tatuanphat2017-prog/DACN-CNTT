@@ -659,7 +659,7 @@ textarea:focus-visible {
   gap: 15px;
   border-bottom: 1px solid #f0f0f1;
 }
-.panel-head h3 {
+.panel-head h2 {
   font:
     600 18px "Be Vietnam Pro",
     sans-serif;
@@ -2472,7 +2472,7 @@ tbody tr.clickable {
     padding: 15px 14px;
     align-items: flex-start;
   }
-  .panel-head h3 {
+  .panel-head h2 {
     font-size: 16px;
   }
   .panel-head p {

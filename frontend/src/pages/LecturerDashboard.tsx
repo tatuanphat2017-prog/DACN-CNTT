@@ -88,7 +88,6 @@ export function LecturerDashboard({
     <>
       <div className="welcome-band">
         <div>
-          <div className="eyebrow light">TỔNG QUAN HỌC VỤ</div>
           <h2>Chào mừng trở lại</h2>
           <p>Chọn một lớp để điểm danh, cập nhật kết quả và hỗ trợ sinh viên.</p>
         </div>

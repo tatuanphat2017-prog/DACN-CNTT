@@ -6,7 +6,7 @@ import pytest
 
 from app import main
 from app.features import FEATURES, risk_level
-from app.training import MIN_ROWS, clean, mask_missing, prepare
+from app.training import MIN_ROWS, TRAIN_SCENARIOS, augment, clean, mask_missing, prepare, train
 from conftest import BASE, make_dataset
 
 GOOD = {"id": 1, "absent_rate": 0.0, "late_rate": 0.0, "assignment_score": 9.0, "midterm_score": 9.0, "prior_gpa": 3.7}
@@ -50,6 +50,27 @@ def test_mask_missing_is_deterministic_and_only_hits_scores():
     pd.testing.assert_frame_equal(a, b)
     assert a["assignment_score"].isna().sum() > 0
     assert a["absent_rate"].isna().sum() == 0 and a["late_rate"].isna().sum() == 0
+
+
+def test_augment_adds_one_copy_per_scenario_in_order():
+    df = clean(make_dataset(100))
+    out = augment(df)
+    n = len(df)
+    assert len(out) == n * len(TRAIN_SCENARIOS)
+    assert out.iloc[:n]["midterm_score"].notna().all()                                  # bản 1: đủ điểm
+    assert out.iloc[n:2 * n]["midterm_score"].isna().all() and out.iloc[n:2 * n]["assignment_score"].notna().all()
+    assert out.iloc[2 * n:]["midterm_score"].isna().all() and out.iloc[2 * n:]["assignment_score"].isna().all()
+    assert (out["failed"].to_numpy() == df["failed"].to_numpy().tolist() * len(TRAIN_SCENARIOS)).all()
+
+
+def test_trained_model_stays_useful_when_scores_are_missing():
+    """Yêu cầu: không cần đủ điểm vẫn dự đoán được. Thiếu cả hai điểm vẫn phải bắt được phần lớn sinh viên rớt."""
+    _, meta = train(make_dataset(900, seed=3))
+    report = {r["scenario"]: r for r in meta["missing_data"]}
+    assert len(report) == 5
+    assert report["Thiếu cả hai điểm"]["roc_auc"] > 0.8
+    assert report["Thiếu cả hai điểm"]["recall_medium_plus"] > 0.7
+    assert report["Chỉ có chuyên cần (thiếu điểm và GPA)"]["roc_auc"] > 0.7
 
 
 # ---------- API ----------
@@ -132,6 +153,16 @@ def test_predict_handles_missing_values(client):
     r = client.post("/predict", json={"items": [item]})
     assert r.status_code == 200
     assert 0 <= r.json()["predictions"][0]["probability"] <= 1
+
+
+def test_attendance_only_still_separates_risky_from_safe(client):
+    """Chưa có điểm nào, chỉ có chuyên cần: vẫn phân biệt được sinh viên vắng nhiều và sinh viên đi học đủ."""
+    blank = {"assignment_score": None, "midterm_score": None, "prior_gpa": None}
+    items = [{"id": 1, "absent_rate": 0.0, "late_rate": 0.0, **blank}, {"id": 2, "absent_rate": 0.45, "late_rate": 0.1, **blank}]
+    safe, risky = client.post("/predict", json={"items": items}).json()["predictions"]
+    assert safe["risk_level"] == "Low"
+    assert risky["probability"] > safe["probability"] + 0.2
+    assert risky["risk_level"] in ("Medium", "High")
 
 
 @pytest.mark.parametrize("bad", [

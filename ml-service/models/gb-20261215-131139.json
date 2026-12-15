@@ -1,0 +1,113 @@
+{
+  "version": "gb-20261215-131139",
+  "algorithm": "gradient_boosting",
+  "trained_at": "2026-12-15T13:11:39.331360+00:00",
+  "n_rows": 1200,
+  "n_failed": 206,
+  "n_test": 240,
+  "features": [
+    "absent_rate",
+    "late_rate",
+    "assignment_score",
+    "midterm_score",
+    "prior_gpa"
+  ],
+  "metrics": {
+    "accuracy": 0.9042,
+    "precision": 0.7368,
+    "recall": 0.6829,
+    "f1": 0.7089,
+    "roc_auc": 0.9556,
+    "brier": 0.0617,
+    "recall_medium_plus": 0.8537
+  },
+  "comparison": [
+    {
+      "algorithm": "logistic_regression",
+      "accuracy": 0.8625,
+      "precision": 0.5606,
+      "recall": 0.9024,
+      "f1": 0.6916,
+      "roc_auc": 0.9482,
+      "brier": 0.0941,
+      "recall_medium_plus": 0.9512,
+      "cv_roc_auc": 0.9542,
+      "cv_roc_auc_std": 0.0142,
+      "seconds": 0.06
+    },
+    {
+      "algorithm": "random_forest",
+      "accuracy": 0.8417,
+      "precision": 0.5205,
+      "recall": 0.9268,
+      "f1": 0.6667,
+      "roc_auc": 0.9409,
+      "brier": 0.114,
+      "recall_medium_plus": 1.0,
+      "cv_roc_auc": 0.9431,
+      "cv_roc_auc_std": 0.0215,
+      "seconds": 1.81
+    },
+    {
+      "algorithm": "gradient_boosting",
+      "accuracy": 0.8958,
+      "precision": 0.6333,
+      "recall": 0.9268,
+      "f1": 0.7525,
+      "roc_auc": 0.9556,
+      "brier": 0.0861,
+      "recall_medium_plus": 0.9756,
+      "cv_roc_auc": 0.9569,
+      "cv_roc_auc_std": 0.0156,
+      "seconds": 0.59
+    }
+  ],
+  "missing_data": [
+    {
+      "scenario": "Đủ dữ liệu",
+      "missing": [],
+      "roc_auc": 0.9551,
+      "recall": 0.6829,
+      "recall_medium_plus": 0.8293
+    },
+    {
+      "scenario": "Thiếu điểm giữa kỳ",
+      "missing": [
+        "midterm_score"
+      ],
+      "roc_auc": 0.9454,
+      "recall": 0.6585,
+      "recall_medium_plus": 0.8537
+    },
+    {
+      "scenario": "Thiếu điểm bài tập",
+      "missing": [
+        "assignment_score"
+      ],
+      "roc_auc": 0.9545,
+      "recall": 0.5854,
+      "recall_medium_plus": 0.878
+    },
+    {
+      "scenario": "Thiếu cả hai điểm",
+      "missing": [
+        "assignment_score",
+        "midterm_score"
+      ],
+      "roc_auc": 0.9436,
+      "recall": 0.4634,
+      "recall_medium_plus": 0.8537
+    },
+    {
+      "scenario": "Chỉ có chuyên cần (thiếu điểm và GPA)",
+      "missing": [
+        "assignment_score",
+        "midterm_score",
+        "prior_gpa"
+      ],
+      "roc_auc": 0.9064,
+      "recall": 0.4146,
+      "recall_medium_plus": 0.8293
+    }
+  ]
+}
