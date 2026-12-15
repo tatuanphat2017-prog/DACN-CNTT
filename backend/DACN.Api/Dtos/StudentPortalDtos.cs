@@ -5,7 +5,7 @@ namespace DACN.Api.Dtos;
 
 public record MySectionItem(
     int SectionId, string SectionCode, string CourseName, string SemesterName, string LecturerName,
-    int AbsentCount, int TotalSessions, decimal? TotalScore, RiskLevel? RiskLevel);
+    int AbsentCount, int TotalSessions, decimal? TotalScore, RiskLevel? RiskLevel, bool IsFinished = false);
 
 public record MyAttendanceRecord(int SessionNo, DateOnly Date, AttendanceStatus Status);
 
@@ -17,7 +17,8 @@ public record MySectionDetail(
 /// <summary>Rủi ro của chính sinh viên trong một lớp, kèm gợi ý cải thiện.</summary>
 public record MyRisk(
     int SectionId, string SectionCode, string CourseName,
-    double Probability, RiskLevel RiskLevel, List<RiskFactor> TopFactors, List<string> Suggestions, DateTime PredictedAt);
+    double Probability, RiskLevel RiskLevel, List<RiskFactor> TopFactors, List<string> Suggestions, DateTime PredictedAt,
+    List<string> MissingInputs);
 
 /// <summary>Một buổi học hằng tuần trong thời khóa biểu: môn, giảng viên, thứ, tiết, giờ và phòng (tòa, lầu).</summary>
 public record TimetableItem(

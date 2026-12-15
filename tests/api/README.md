@@ -10,8 +10,10 @@ python tests/api/test_schedule_stats.py       # thời khóa biểu, lịch/đi�
 python tests/api/test_student_profile.py      # hồ sơ cá nhân sinh viên: xem, sửa, kiểm tra dữ liệu     (31)
 python tests/api/test_attendance_grades.py    # điểm danh, tính điểm, qua/rớt, cổng sinh viên   (91)
 python tests/api/test_user_delete.py          # khóa, mở khóa, xóa tài khoản                    (18)
+python tests/api/test_enrollment_requests.py  # giảng viên đề nghị thêm sinh viên, admin duyệt    (31)
+python tests/api/test_lecturer_schedule.py   # lịch dạy của giảng viên (tuần, ngày, phân quyền)  (31)
 python tests/api/test_admin.py                # quản trị, import Excel, đổi mật khẩu            (95)
-python tests/api/test_risk_ml.py              # dự đoán, cảnh báo, quản lý mô hình ML           (95)
+python tests/api/test_risk_ml.py              # dự đoán (kể cả khi thiếu điểm), cảnh báo, quản lý mô hình ML  (106)
 ```
 
 - `test_demo_data.py` mong đợi database vừa được tạo dữ liệu demo; các test còn lại chạy lại nhiều lần được. Thứ tự trên cũng là thứ tự chạy trong CI (`test_risk_ml` huấn luyện lại mô hình nên chạy cuối).

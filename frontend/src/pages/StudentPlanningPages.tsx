@@ -63,7 +63,13 @@ function SemesterSelect({
 const PAST_DAYS = 30;
 const FUTURE_DAYS = 60;
 
-function DailyTimeline({ session }: { session: Session }) {
+function DailyTimeline({
+  session,
+  teaching = false,
+}: {
+  session: Session;
+  teaching?: boolean;
+}) {
   const today = useMemo(() => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -81,7 +87,7 @@ function DailyTimeline({ session }: { session: Session }) {
   const from = localDate(days[0]);
   const to = localDate(days[days.length - 1]);
   const { data, busy, error } = useLoad<Row[]>(
-    `/students/me/schedule?from=${from}&to=${to}`,
+    `/${teaching ? "lecturers" : "students"}/me/schedule?from=${from}&to=${to}`,
     session.accessToken,
   );
   const scroller = useRef<HTMLDivElement>(null);
@@ -128,7 +134,11 @@ function DailyTimeline({ session }: { session: Session }) {
   return (
     <>
       <div className="planner-block-title">
-        <h4>Lịch theo ngày: đã học và sắp học</h4>
+        <h4>
+          {teaching
+            ? "Lịch theo ngày: đã dạy và sắp dạy"
+            : "Lịch theo ngày: đã học và sắp học"}
+        </h4>
         <button className="text-action" onClick={() => scrollToToday(true)}>
           Về hôm nay
         </button>
@@ -136,11 +146,11 @@ function DailyTimeline({ session }: { session: Session }) {
       <div className="tl-legend">
         <span>
           <i style={{ background: "#c9a8ff" }} />
-          Sắp học: {upcomingCount} buổi
+          {teaching ? "Sắp dạy" : "Sắp học"}: {upcomingCount} buổi
         </span>
         <span>
           <i style={{ background: "#ffffff55" }} />
-          Đã học: {doneCount} buổi
+          {teaching ? "Đã dạy" : "Đã học"}: {doneCount} buổi
         </span>
         <span>
           Từ {days[0].toLocaleDateString("vi-VN")} đến{" "}
@@ -185,7 +195,13 @@ function DailyTimeline({ session }: { session: Session }) {
                           key={`${item.sectionId}-${item.sessionNo}`}
                         >
                           <span className="tl-tag">
-                            {done ? "Đã học" : "Sắp học"}
+                            {done
+                              ? teaching
+                                ? "Đã dạy"
+                                : "Đã học"
+                              : teaching
+                                ? "Sắp dạy"
+                                : "Sắp học"}
                           </span>
                           <span className="tl-time">
                             {hm(item.startTime)} — {hm(item.endTime)}
@@ -199,7 +215,9 @@ function DailyTimeline({ session }: { session: Session }) {
                             to={periodsOf(item.startTime, item.endTime)?.to}
                           />
                           <small>
-                            Buổi {item.sessionNo} · GV: {item.lecturerName}
+                            {teaching
+                              ? `Buổi ${item.sessionNo}/${item.totalSessions} · ${item.sectionCode}`
+                              : `Buổi ${item.sessionNo} · GV: ${item.lecturerName}`}
                           </small>
                         </article>
                       );
@@ -219,15 +237,25 @@ function DailyTimeline({ session }: { session: Session }) {
 }
 
 /** Thời khóa biểu: lịch cố định theo tuần và lịch theo ngày (đã gộp lịch học tuần này). */
-export function TimetablePage({ session }: { session: Session }) {
+export function TimetablePage({
+  session,
+  teaching = false,
+}: {
+  session: Session;
+  teaching?: boolean;
+}) {
   const [semesterId, setSemesterId] = useState("");
-  const path = `/students/me/timetable${semesterId ? `?semesterId=${semesterId}` : ""}`;
+  const path = `/${teaching ? "lecturers" : "students"}/me/timetable${semesterId ? `?semesterId=${semesterId}` : ""}`;
   const { data, busy, error } = useLoad<Row>(path, session.accessToken);
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => i + 2), []);
   return (
     <Panel
-      title="Thời khóa biểu"
-      description="Lịch cố định theo tuần và lịch từng ngày, có tòa, lầu, phòng học và tiết học."
+      title={teaching ? "Lịch dạy" : "Thời khóa biểu"}
+      description={
+        teaching
+          ? "Lịch dạy cố định theo tuần và lịch từng ngày, có tòa, lầu, phòng học, tiết học và sĩ số."
+          : "Lịch cố định theo tuần và lịch từng ngày, có tòa, lầu, phòng học và tiết học."
+      }
       action={
         <SemesterSelect
           session={session}
@@ -237,7 +265,7 @@ export function TimetablePage({ session }: { session: Session }) {
       }
     >
       <div className="planner-block-title" style={{ marginTop: 16 }}>
-        <h4>Lịch cố định theo tuần</h4>
+        <h4>{teaching ? "Lịch dạy cố định theo tuần" : "Lịch cố định theo tuần"}</h4>
         {data && (
           <span>
             {data.semesterName} · Năm học {data.academicYear}
@@ -250,8 +278,12 @@ export function TimetablePage({ session }: { session: Session }) {
         <ErrorBox message={error} />
       ) : !data?.items?.length ? (
         <Empty
-          title="Chưa có thời khóa biểu"
-          text="Các lớp chưa được xếp lịch hoặc học kỳ này chưa có đăng ký."
+          title={teaching ? "Chưa có lịch dạy" : "Chưa có thời khóa biểu"}
+          text={
+            teaching
+              ? "Học kỳ này bạn chưa có lớp nào được xếp lịch."
+              : "Các lớp chưa được xếp lịch hoặc học kỳ này chưa có đăng ký."
+          }
         />
       ) : (
         <div className="week-scroll">
@@ -264,7 +296,9 @@ export function TimetablePage({ session }: { session: Session }) {
                 <section className="week-day" key={day}>
                   <header>
                     <b>{weekdayNames[day]}</b>
-                    <span>{items.length} môn</span>
+                    <span>
+                      {items.length} {teaching ? "lớp" : "môn"}
+                    </span>
                   </header>
                   {items.length ? (
                     items.map((item: Row) => (
@@ -283,7 +317,24 @@ export function TimetablePage({ session }: { session: Session }) {
                           from={item.startPeriod}
                           to={item.startPeriod + item.periodCount - 1}
                         />
-                        <small>GV: {item.lecturerName}</small>
+                        {teaching ? (
+                          <>
+                            <small>
+                              {item.studentCount} sinh viên · {item.credits} tín
+                              chỉ
+                            </small>
+                            {item.examDate && (
+                              <small>
+                                Thi {date(item.examDate)} {hm(item.examStartTime)}
+                                {item.examRoomCode
+                                  ? ` · P.${item.examRoomCode}`
+                                  : ""}
+                              </small>
+                            )}
+                          </>
+                        ) : (
+                          <small>GV: {item.lecturerName}</small>
+                        )}
                       </article>
                     ))
                   ) : (
@@ -295,7 +346,13 @@ export function TimetablePage({ session }: { session: Session }) {
           </div>
         </div>
       )}
-      <DailyTimeline session={session} />
+      {teaching && (data?.unscheduledCount ?? 0) > 0 && (
+        <p className="muted">
+          {data?.unscheduledCount} lớp của học kỳ này chưa được xếp lịch nên chưa
+          hiển thị ở trên.
+        </p>
+      )}
+      <DailyTimeline session={session} teaching={teaching} />
     </Panel>
   );
 }

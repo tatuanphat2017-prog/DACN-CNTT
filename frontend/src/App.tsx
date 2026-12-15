@@ -57,11 +57,13 @@ import {
   ExamsPage,
   TranscriptPage,
 } from "./pages/StudentPlanningPages";
+import { RequestsPage } from "./pages/RequestPages";
 
 const menus = {
   Admin: [
     ["Tổng quan", "overview", LayoutDashboard],
     ["Tài khoản", "users", Users],
+    ["Duyệt sinh viên", "requests", Check],
     ["Nhập sinh viên", "import", FileSpreadsheet],
     ["Khoa & môn học", "catalogs", Building2],
     ["Học kỳ", "semesters", CalendarDays],
@@ -72,6 +74,7 @@ const menus = {
   Lecturer: [
     ["Tổng quan", "overview", LayoutDashboard],
     ["Lớp giảng dạy", "sections", BookOpen],
+    ["Lịch dạy", "timetable", CalendarDays],
     ["Cảnh báo", "warnings", Bell],
   ],
   Student: [
@@ -98,6 +101,7 @@ export default function App() {
     [mobile, setMobile] = useState(false);
   const [toast, setToast] = useState(""),
     [unread, setUnread] = useState(0),
+    [pending, setPending] = useState(0),
     [refresh, setRefresh] = useState(0);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const notify = (s: string) => {
@@ -124,7 +128,14 @@ export default function App() {
       )
         .then((x) => setUnread(x.count))
         .catch(() => {});
-  }, [session, refresh]);
+    if (session?.user.role === "Admin")
+      request<{ totalItems: number }>(
+        "/enrollment-requests?status=Pending&pageSize=1",
+        session.accessToken,
+      )
+        .then((x) => setPending(x.totalItems))
+        .catch(() => {});
+  }, [session, refresh, nav]);
   useEffect(() => {
     const handleExpiredSession = () => logout();
     window.addEventListener("dacn-auth-expired", handleExpiredSession);
@@ -183,6 +194,9 @@ export default function App() {
               <span>{label}</span>
               {key === "notifications" && unread > 0 && (
                 <b className="nav-count">{unread}</b>
+              )}
+              {key === "requests" && pending > 0 && (
+                <b className="nav-count">{pending}</b>
               )}
             </button>
           ))}
@@ -288,9 +302,6 @@ export default function App() {
         <div className="page-wrap">
           <div className="page-heading">
             <div>
-              <div className="eyebrow">
-                {roleName[role].toUpperCase()} · CỔNG HỌC TẬP
-              </div>
               <h1>{pageTitle}</h1>
               <p>
                 {section
@@ -340,11 +351,14 @@ export default function App() {
 }
 
 function pageDescription(nav: string, role: string) {
+  if (nav === "timetable" && role === "Lecturer")
+    return "Lịch dạy hằng tuần và từng ngày, bao gồm phòng học, tòa nhà và sĩ số.";
   const d: Record<string, string> = {
     overview: "Theo dõi tiến độ học tập và các hoạt động gần đây.",
     profile: "Thông tin cá nhân và thông tin liên hệ của bạn.",
     users: "Quản lý tài khoản và hồ sơ trong hệ thống.",
     import: "Tạo hồ sơ sinh viên từ bảng tính Excel.",
+    requests: "Duyệt sinh viên do giảng viên đề nghị thêm vào lớp.",
     catalogs: "Quản lý khoa và danh mục môn học.",
     semesters: "Thiết lập các học kỳ của chương trình.",
     rooms: "Quản lý phòng, tòa nhà, tầng và sức chứa.",
@@ -385,6 +399,10 @@ function Content({
   if (nav === "overview")
     return <Dashboard session={session} onSection={onSection} />;
   if (nav === "users") return <UsersPage session={session} notice={onNotice} />;
+  if (nav === "requests")
+    return (
+      <RequestsPage session={session} notice={onNotice} changed={onReload} />
+    );
   if (nav === "import")
     return <ImportPage session={session} notice={onNotice} />;
   if (nav === "catalogs")
@@ -409,7 +427,13 @@ function Content({
   if (nav === "profile")
     return <ProfilePage session={session} notice={onNotice} />;
   if (nav === "my-sections") return <MySections session={session} />;
-  if (nav === "timetable") return <TimetablePage session={session} />;
+  if (nav === "timetable")
+    return (
+      <TimetablePage
+        session={session}
+        teaching={session.user.role === "Lecturer"}
+      />
+    );
   if (nav === "exams") return <ExamsPage session={session} />;
   if (nav === "transcript") return <TranscriptPage session={session} />;
   if (nav === "my-risks") return <MyRisks session={session} />;

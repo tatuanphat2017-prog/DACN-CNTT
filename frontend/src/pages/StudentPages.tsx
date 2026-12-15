@@ -23,7 +23,15 @@ import {
 } from "lucide-react";
 import type { Row, Session } from "../types";
 import { request, send } from "../lib/api";
-import { date, hm, num, roleName, riskName, cn } from "../lib/format";
+import {
+  date,
+  hm,
+  num,
+  roleName,
+  riskName,
+  cn,
+  missingNames,
+} from "../lib/format";
 import { Place } from "../components/place";
 import {
   useLoad,
@@ -75,7 +83,6 @@ export function StudentDashboard({ session }: { session: Session }) {
     <>
       <div className="welcome-band student-band">
         <div>
-          <div className="eyebrow light">TỔNG QUAN CÁ NHÂN</div>
           <h2>Tiến bộ bắt đầu từ hôm nay.</h2>
           <p>Đây là bức tranh hiện tại về các lớp học và hoạt động của bạn.</p>
         </div>
@@ -316,10 +323,97 @@ export function attendanceLabel(v: string) {
 }
 
 export function MyRisks({ session }: { session: Session }) {
-  const { data, busy, error } = useLoad<Row[]>(
+  const { data, busy, error, load } = useLoad<Row[]>(
     "/students/me/risks",
     session.accessToken,
   );
+  const { data: classes, load: loadClasses } = useLoad<Row[]>(
+    "/students/me/sections",
+    session.accessToken,
+  );
+  const [running, setRunning] = useState<number | null>(null);
+  const [message, setMessage] = useState("");
+  const ongoing = (classes || []).filter((c) => !c.isFinished);
+  const predict = async (sectionId: number) => {
+    setRunning(sectionId);
+    setMessage("");
+    try {
+      await request(
+        `/students/me/sections/${sectionId}/predict`,
+        session.accessToken,
+        send("POST", {}),
+      );
+      await Promise.all([load(), loadClasses()]);
+      setMessage("Đã cập nhật dự đoán mới nhất cho môn này.");
+    } catch (e) {
+      setMessage((e as Error).message);
+    } finally {
+      setRunning(null);
+    }
+  };
+  return (
+    <>
+      {ongoing.length > 0 && (
+        <Panel
+          title="Tự dự đoán cho tôi"
+          description="Không cần chờ giảng viên và không cần có đủ điểm: hệ thống dùng chuyên cần và những điểm đã có, điểm nào chưa có thì bỏ qua."
+        >
+          {message && <div className="inline-message">{message}</div>}
+          <Table
+            rows={ongoing}
+            columns={[
+              {
+                key: "courseName",
+                label: "MÔN HỌC",
+                render: (_: unknown, c: Row) => (
+                  <div className="two-line-cell">
+                    <b>{c.courseName}</b>
+                    <small>
+                      {c.sectionCode} · {c.semesterName}
+                    </small>
+                  </div>
+                ),
+              },
+              {
+                key: "riskLevel",
+                label: "MỨC HIỆN TẠI",
+                render: (v: string | null) =>
+                  v ? (
+                    <RiskBadge level={v} />
+                  ) : (
+                    <span className="muted">Chưa dự đoán</span>
+                  ),
+              },
+              {
+                key: "sectionId",
+                label: "",
+                render: (id: number) => (
+                  <Button
+                    onClick={() => predict(id)}
+                    disabled={running !== null}
+                  >
+                    {running === id ? "Đang phân tích…" : "Dự đoán cho tôi"}
+                  </Button>
+                ),
+              },
+            ]}
+          />
+        </Panel>
+      )}
+      <MyRiskCards busy={busy} error={error} data={data} />
+    </>
+  );
+}
+
+function MyRiskCards({
+  busy,
+  error,
+  data,
+}: {
+  busy: boolean;
+  error: string;
+  data: Row[] | null;
+}) {
   return (
     <Panel
       title="Nguy cơ học tập"
@@ -332,7 +426,7 @@ export function MyRisks({ session }: { session: Session }) {
       ) : !data?.length ? (
         <Empty
           title="Chưa có kết quả dự đoán"
-          text="Giảng viên sẽ cập nhật kết quả cho các lớp sau khi phân tích."
+          text={"Bấm nút Dự đoán cho tôi ở trên, hoặc chờ giảng viên cập nhật kết quả cho lớp."}
         />
       ) : (
         <div className="risk-cards">
@@ -376,6 +470,15 @@ export function MyRisks({ session }: { session: Session }) {
                   <li key={i}>{s}</li>
                 ))}
               </ul>
+              {r.missingInputs?.length > 0 && (
+                <p className="muted">
+                  Dự đoán dựa trên dữ liệu hiện có (chưa có{" "}
+                  {r.missingInputs
+                    .map((m: string) => missingNames[m] || m)
+                    .join(", ")}
+                  ). Kết quả sẽ chính xác hơn khi có thêm điểm.
+                </p>
+              )}
               <small className="muted">Cập nhật {date(r.predictedAt)}</small>
             </article>
           ))}

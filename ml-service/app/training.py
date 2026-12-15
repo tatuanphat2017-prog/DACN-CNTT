@@ -27,6 +27,21 @@ MIN_POSITIVES = 8
 # giữa kỳ có sinh viên chưa được nhập điểm bài tập hoặc giữa kỳ.
 MISSING_RATES = {"assignment_score": 0.08, "midterm_score": 0.04}
 
+# Các "thời điểm trong học kỳ" mô hình phải dự đoán tốt: đủ điểm, chưa có điểm giữa kỳ, chưa có điểm nào (chỉ có chuyên cần).
+# Mỗi sinh viên được đưa vào huấn luyện ở cả ba thời điểm, nhờ vậy xác suất vẫn đúng thang khi thiếu điểm
+# (nếu chỉ học trên dữ liệu đủ điểm thì khi thiếu điểm mô hình xếp hạng vẫn ổn nhưng bỏ sót nhiều sinh viên nguy cơ).
+TRAIN_SCENARIOS: list[list[str]] = [[], ["midterm_score"], ["assignment_score", "midterm_score"]]
+PRIOR_GPA_MISSING_RATE = 0.10
+
+# Các kịch bản đo độ chính xác khi thiếu dữ liệu, báo cáo trong thông tin mô hình
+EVAL_SCENARIOS: list[tuple[str, list[str]]] = [
+    ("Đủ dữ liệu", []),
+    ("Thiếu điểm giữa kỳ", ["midterm_score"]),
+    ("Thiếu điểm bài tập", ["assignment_score"]),
+    ("Thiếu cả hai điểm", ["assignment_score", "midterm_score"]),
+    ("Chỉ có chuyên cần (thiếu điểm và GPA)", ["assignment_score", "midterm_score", "prior_gpa"]),
+]
+
 # Chỉ các thuật toán có ràng buộc đơn điệu mới được triển khai. Logistic Regression chỉ là mốc so sánh (không ràng buộc được dấu hệ số).
 DEPLOYABLE = ("random_forest", "gradient_boosting")
 
@@ -69,6 +84,46 @@ def mask_missing(df: pd.DataFrame, seed: int = SEED) -> pd.DataFrame:
     for column, rate in MISSING_RATES.items():
         out.loc[rng.random(len(out)) < rate, column] = np.nan
     return out
+
+
+def augment(df: pd.DataFrame, seed: int = SEED) -> pd.DataFrame:
+    """Nhân mỗi dòng theo TRAIN_SCENARIOS (bản thứ s nằm ở các dòng [s*n, (s+1)*n)), một phần GPA cũng bị coi là thiếu."""
+    rng = np.random.default_rng(seed)
+    copies = []
+    for columns in TRAIN_SCENARIOS:
+        part = df.copy()
+        part[columns] = np.nan
+        part.loc[rng.random(len(part)) < PRIOR_GPA_MISSING_RATE, "prior_gpa"] = np.nan
+        copies.append(part)
+    return pd.concat(copies, ignore_index=True)
+
+
+def augmented_cv(y: pd.Series, folds: int = 5) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Chia fold theo sinh viên gốc: các bản sao của cùng một sinh viên luôn nằm cùng fold (tránh rò rỉ khi hiệu chỉnh xác suất)."""
+    n, copies = len(y), len(TRAIN_SCENARIOS)
+    splitter = StratifiedKFold(n_splits=folds, shuffle=True, random_state=SEED)
+    return [(np.concatenate([tr + k * n for k in range(copies)]), np.concatenate([va + k * n for k in range(copies)]))
+            for tr, va in splitter.split(np.zeros(n), y)]
+
+
+def fit_calibrated(name: str, df: pd.DataFrame):
+    """Huấn luyện thuật toán `name` trên dữ liệu đã nhân kịch bản, rồi hiệu chỉnh xác suất (Platt/sigmoid, 5 fold theo sinh viên)."""
+    augmented = augment(df)
+    model = CalibratedClassifierCV(CANDIDATES[name](), method="sigmoid", cv=augmented_cv(df[TARGET]))
+    model.fit(augmented[FEATURES], augmented[TARGET])
+    return model
+
+
+def scenario_report(model, test_df: pd.DataFrame) -> list[dict]:
+    """Chất lượng mô hình khi thiếu dữ liệu: cùng tập test (không bị che sẵn), cho từng kịch bản che bớt cột."""
+    report = []
+    for label, columns in EVAL_SCENARIOS:
+        x = test_df.copy()
+        x[columns] = np.nan
+        m = evaluate(x[TARGET], model.predict_proba(x[FEATURES])[:, 1])
+        report.append({"scenario": label, "missing": columns, "roc_auc": m["roc_auc"], "recall": m["recall"],
+                       "recall_medium_plus": m["recall_medium_plus"]})
+    return report
 
 
 def prepare(df: pd.DataFrame, seed: int = SEED, test_size: float = 0.2) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -126,8 +181,9 @@ def train(df: pd.DataFrame, existing_versions: set[str] | None = None, seed: int
     Quy trình huấn luyện đầy đủ:
       1. Chia train/test, so sánh các thuật toán (test + cross-validation).
       2. Chọn thuật toán có ROC-AUC trên test cao nhất trong số các thuật toán được phép triển khai (DEPLOYABLE).
-      3. Hiệu chỉnh xác suất (Platt/sigmoid, 5 fold) để xác suất có nghĩa, vì các ngưỡng 0.3 và 0.6 dựa trên nó.
-         Chỉ số báo cáo là của mô hình đã hiệu chỉnh trên tập test chưa từng dùng để huấn luyện.
+      3. Huấn luyện mô hình đã chọn trên dữ liệu được nhân theo các thời điểm thiếu điểm (TRAIN_SCENARIOS), rồi hiệu chỉnh
+         xác suất (Platt/sigmoid, 5 fold) để xác suất có nghĩa, vì các ngưỡng 0.3 và 0.6 dựa trên nó.
+         Chỉ số báo cáo là của mô hình đã hiệu chỉnh trên tập test chưa từng dùng để huấn luyện; `missing_data` là chất lượng khi thiếu điểm.
       4. Huấn luyện lại mô hình đã chọn trên TOÀN BỘ dữ liệu để triển khai.
     Trả về (artifact để lưu, meta để trả về API).
     """
@@ -136,13 +192,11 @@ def train(df: pd.DataFrame, existing_versions: set[str] | None = None, seed: int
     comparison, _ = compare(train_df, test_df)
     best = max((r for r in comparison if r["algorithm"] in DEPLOYABLE), key=lambda r: (r["roc_auc"], r["f1"]))["algorithm"]
 
-    calibrated = CalibratedClassifierCV(CANDIDATES[best](), method="sigmoid", cv=5)
-    calibrated.fit(train_df[FEATURES], train_df[TARGET])
+    calibrated = fit_calibrated(best, train_df.reset_index(drop=True))
     metrics = evaluate(test_df[TARGET], calibrated.predict_proba(test_df[FEATURES])[:, 1])
+    missing_data = scenario_report(calibrated, clean_df.loc[test_df.index])
 
-    full = mask_missing(clean_df, seed + 2)
-    final_model = CalibratedClassifierCV(CANDIDATES[best](), method="sigmoid", cv=5)
-    final_model.fit(full[FEATURES], full[TARGET])
+    final_model = fit_calibrated(best, mask_missing(clean_df, seed + 2))
 
     # Giá trị tham chiếu = sinh viên qua môn "điển hình" (trung vị), dùng để giải thích dự đoán
     passed = clean_df[clean_df[TARGET] == 0]
@@ -166,6 +220,7 @@ def train(df: pd.DataFrame, existing_versions: set[str] | None = None, seed: int
         "features": FEATURES,
         "metrics": metrics,
         "comparison": comparison,
+        "missing_data": missing_data,
     }
     artifact = {"model": final_model, "features": FEATURES, "reference": reference, "meta": meta}
     return artifact, meta

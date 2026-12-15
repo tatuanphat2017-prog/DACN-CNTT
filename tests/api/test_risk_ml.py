@@ -84,7 +84,7 @@ print("== Dự đoán lần 2: giữ lịch sử, không nhân đôi, không g�
 warn_after_first = call("GET", f"/sections/{sid}/warnings", token=gv1)[1]
 time.sleep(1.1)
 check("POST predict lần 2 → 200", 200, call("POST", f"/sections/{sid}/predict", token=gv1)[0])
-check("Vẫn đủ số sinh viên, không nhân đôi", n_students, len(call("GET", f"/sections/{sid}/risks", token=gv1)[1]))
+check("Vẫn đủ số sinh viên, không nhân đôi", n_students, len(call("GET", f"/sections/{sid}/risks", token=admin)[1]))
 hist = call("GET", f"/enrollments/{risks[0]['enrollmentId']}/risk-history", token=gv1)[1]
 check("Lịch sử có từ 2 lần dự đoán, cũ trước mới sau", True, len(hist) >= 2 and all(a["predictedAt"] <= b["predictedAt"] for a, b in zip(hist, hist[1:])))
 check("Lịch sử có xác suất và mức rủi ro", True, all(0 <= h["probability"] <= 1 and h["riskLevel"] in LEVELS for h in hist))
@@ -180,6 +180,62 @@ for r in call("GET", f"/sections/{empty}/students", token=admin)[1]:
     call("DELETE", f"/sections/{empty}/students/{r['enrollmentId']}", token=admin)
 call("DELETE", f"/sections/{empty}", token=admin)
 call("DELETE", f"/courses/{course}", token=admin)
+
+print("== Dự đoán khi chưa có đủ điểm ==")
+# Lớp mới: có điểm danh nhưng CHƯA có điểm bài tập, giữa kỳ, cuối kỳ. Yêu cầu: vẫn dự đoán được.
+course2 = call("POST", "/courses", {"code": f"RP{RUN}", "name": "Môn thử thiếu điểm", "credits": 3, "departmentId": cntt}, admin)[1]["id"]
+partial = call("POST", "/sections", {"code": f"RP{RUN}.01", "courseId": course2, "semesterId": current["id"], "lecturerId": lec["GV001"], "totalSessions": 10, "weights": W}, admin)[1]["id"]
+students = call("GET", "/students?q=SV10&pageSize=3", token=admin)[1]["items"]
+call("POST", f"/sections/{partial}/students", {"studentIds": [x["id"] for x in students]}, admin)
+roster = call("GET", f"/sections/{partial}/students", token=admin)[1]
+good, bad = roster[0]["enrollmentId"], roster[1]["enrollmentId"]
+for no, d in ((1, "2031-02-03"), (2, "2031-02-10"), (3, "2031-02-17"), (4, "2031-02-24")):
+    marks = [{"enrollmentId": good, "status": "Present"}, {"enrollmentId": bad, "status": "Absent"}] + \
+            [{"enrollmentId": r["enrollmentId"], "status": "Present"} for r in roster[2:]]
+    call("PUT", f"/sections/{partial}/attendance/{no}", {"date": d, "marks": marks}, gv1)
+s, body, _ = call("POST", f"/sections/{partial}/predict", token=gv1)
+check("Chưa có điểm nào, chỉ có chuyên cần → dự đoán vẫn 200", 200, s)
+check("Dự đoán đủ số sinh viên", len(roster), body["total"])
+pr = {r["enrollmentId"]: r for r in call("GET", f"/sections/{partial}/risks", token=gv1)[1]}
+check("Mỗi sinh viên đều có xác suất hợp lệ", True, all(0 <= r["probability"] <= 1 for r in pr.values()))
+check("Ghi rõ đang thiếu điểm bài tập và giữa kỳ", True, all({"assignment_score", "midterm_score"} <= set(r["missingInputs"]) for r in pr.values()))
+check("Yếu tố chính không nhắc tới điểm còn thiếu", True, all(
+    "điểm" not in f["label"].lower() for r in pr.values() for f in r["topFactors"]))
+check("Vắng toàn bộ vẫn bị đánh giá rủi ro hơn hẳn người đi học đủ", True, pr[bad]["probability"] > pr[good]["probability"] + 0.2)
+check("Sinh viên vắng toàn bộ không còn ở mức Thấp", True, pr[bad]["riskLevel"] in ("Medium", "High"))
+
+# Thêm điểm bài tập cho sinh viên đi học đủ: dự đoán lại, thiếu ít hơn
+call("PUT", f"/sections/{partial}/grades", {"rows": [{"enrollmentId": good, "assignmentScore": 9.0, "midtermScore": None, "finalScore": None}]}, gv1)
+call("POST", f"/sections/{partial}/predict", token=gv1)
+pr2 = {r["enrollmentId"]: r for r in call("GET", f"/sections/{partial}/risks", token=gv1)[1]}
+check("Có điểm bài tập rồi thì không còn báo thiếu điểm bài tập", True, "assignment_score" not in pr2[good]["missingInputs"])
+check("Vẫn báo thiếu điểm giữa kỳ", True, "midterm_score" in pr2[good]["missingInputs"])
+check("Sinh viên khác vẫn báo thiếu cả hai", True, {"assignment_score", "midterm_score"} <= set(pr2[bad]["missingInputs"]))
+check("Lịch sử dự đoán lưu cả lần thiếu điểm lẫn lần có điểm", True, len(call("GET", f"/enrollments/{good}/risk-history", token=gv1)[1]) >= 2)
+for r in call("GET", f"/sections/{partial}/students", token=admin)[1]:
+    call("DELETE", f"/sections/{partial}/students/{r['enrollmentId']}", token=admin)
+call("DELETE", f"/sections/{partial}", token=admin)
+call("DELETE", f"/courses/{course2}", token=admin)
+
+print("== Sinh viên tự dự đoán ==")
+sv1 = login("SV001", DEMO)
+mine_sections = call("GET", "/students/me/sections", token=sv1)[1]
+ongoing = [x for x in mine_sections if not x["isFinished"]]
+done = [x for x in mine_sections if x["isFinished"]]
+check("Có môn đang học và môn đã có kết quả để thử", True, bool(ongoing) and bool(done))
+target = ongoing[0]
+s, me, _ = call("POST", f"/students/me/sections/{target['sectionId']}/predict", token=sv1)
+check("Sinh viên tự dự đoán → 200", 200, s)
+check("Có xác suất, mức, yếu tố, gợi ý", True, 0 <= me["probability"] <= 1 and me["riskLevel"] in LEVELS and len(me["topFactors"]) >= 1 and len(me["suggestions"]) >= 1)
+check("Mức khớp ngưỡng", True, LEVELS[me["riskLevel"]][0] <= me["probability"] < LEVELS[me["riskLevel"]][1])
+check("Có trường missingInputs", True, isinstance(me["missingInputs"], list))
+mine_now = next(x for x in call("GET", "/students/me/risks", token=sv1)[1] if x["sectionId"] == target["sectionId"])
+check("Kết quả vừa dự đoán hiện ở danh sách rủi ro của tôi", me["probability"], mine_now["probability"])
+check("Giáo vụ/giảng viên xem được kết quả đó ở lớp", True, any(abs(r["probability"] - me["probability"]) < 1e-9 for r in call("GET", f"/sections/{target['sectionId']}/risks", token=admin)[1]))
+check("Môn đã có kết quả cuối kỳ → 409", 409, call("POST", f"/students/me/sections/{done[0]['sectionId']}/predict", token=sv1)[0])
+check("Lớp không đăng ký → 404", 404, call("POST", "/students/me/sections/99999999/predict", token=sv1)[0])
+check("Giảng viên gọi API sinh viên → 403", 403, call("POST", f"/students/me/sections/{target['sectionId']}/predict", token=gv1)[0])
+check("Không token → 401", 401, call("POST", f"/students/me/sections/{target['sectionId']}/predict")[0])
 
 print("== Quản lý mô hình (Admin) ==")
 s, models, _ = call("GET", "/ml/models", token=admin)
