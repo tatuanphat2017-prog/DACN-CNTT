@@ -169,6 +169,20 @@ textarea:focus-visible {
 }
 .sidebar-bottom {
   margin-top: auto;
+  /* Luôn thấy hồ sơ và nút đăng xuất ở đáy, kể cả khi menu dài hơn màn hình */
+  position: sticky;
+  bottom: 0;
+  background: inherit;
+}
+.sidebar {
+  overflow-y: auto;
+}
+@media (max-height: 940px) {
+  /* Màn hình thấp: bỏ khối ghi chú "Không gian sinh viên" để menu của Admin không bị đẩy xuống */
+  .side-label-lower,
+  .side-note {
+    display: none;
+  }
 }
 .sidebar-help {
   border-top: 1px solid #e9e9eb;
