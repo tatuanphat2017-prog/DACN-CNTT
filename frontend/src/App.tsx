@@ -74,6 +74,7 @@ const menus = {
   Lecturer: [
     ["Tổng quan", "overview", LayoutDashboard],
     ["Lớp giảng dạy", "sections", BookOpen],
+    ["Lịch dạy", "timetable", CalendarDays],
     ["Cảnh báo", "warnings", Bell],
   ],
   Student: [
@@ -350,6 +351,8 @@ export default function App() {
 }
 
 function pageDescription(nav: string, role: string) {
+  if (nav === "timetable" && role === "Lecturer")
+    return "Lịch dạy hằng tuần và từng ngày, bao gồm phòng học, tòa nhà và sĩ số.";
   const d: Record<string, string> = {
     overview: "Theo dõi tiến độ học tập và các hoạt động gần đây.",
     profile: "Thông tin cá nhân và thông tin liên hệ của bạn.",
@@ -424,7 +427,13 @@ function Content({
   if (nav === "profile")
     return <ProfilePage session={session} notice={onNotice} />;
   if (nav === "my-sections") return <MySections session={session} />;
-  if (nav === "timetable") return <TimetablePage session={session} />;
+  if (nav === "timetable")
+    return (
+      <TimetablePage
+        session={session}
+        teaching={session.user.role === "Lecturer"}
+      />
+    );
   if (nav === "exams") return <ExamsPage session={session} />;
   if (nav === "transcript") return <TranscriptPage session={session} />;
   if (nav === "my-risks") return <MyRisks session={session} />;

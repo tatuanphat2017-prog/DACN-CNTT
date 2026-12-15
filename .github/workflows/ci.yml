@@ -110,7 +110,7 @@ jobs:
       - name: Test tích hợp API
         run: |
           set -e
-          for t in test_demo_data test_schedule_stats test_student_profile test_attendance_grades test_user_delete test_enrollment_requests test_admin test_risk_ml; do
+          for t in test_demo_data test_schedule_stats test_student_profile test_attendance_grades test_user_delete test_enrollment_requests test_lecturer_schedule test_admin test_risk_ml; do
             echo "::group::$t"
             python tests/api/$t.py
             echo "::endgroup::"
