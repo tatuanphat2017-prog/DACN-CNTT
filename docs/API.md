@@ -118,9 +118,16 @@ Giảng viên gửi thông tin sinh viên, Admin duyệt hoặc từ chối.
 | Method | Đường dẫn | Quyền | Mô tả |
 |---|---|---|---|
 | `GET` | `/api/enrollments/{enrollmentId}/risk-history` | Admin hoặc Lecturer | Lịch sử dự đoán của một sinh viên trong lớp (theo EnrollmentId), cũ trước mới sau, dùng vẽ biểu đồ xu hướng. |
-| `POST` | `/api/sections/{sectionId}/predict` | Lecturer | Chạy dự đoán cho cả lớp (gọi ML service, lưu kết quả, giữ lịch sử). Sinh viên ra mức High được hệ thống tự gửi cảnh báo (không gửi lại nếu đã có cảnh báo tự động trong 7 ngày). Trả về tổng hợp số sinh viên theo từng mức rủi ro. Trả 400 nếu lớp chưa có sinh viên hoặc chưa điểm danh buổi nào; 503 nếu ML service không khả dụng. |
+| `POST` | `/api/sections/{sectionId}/predict` | Lecturer | Chạy dự đoán cho cả lớp (gọi ML service, lưu kết quả, giữ lịch sử). Sinh viên ra mức High được hệ thống tự gửi cảnh báo (không gửi lại nếu đã có cảnh báo tự động trong 7 ngày). Trả về tổng hợp số sinh viên theo từng mức rủi ro. **Không cần đủ điểm**: sinh viên chưa có điểm bài tập, giữa kỳ hoặc chưa có GPA các kỳ trước vẫn được dự đoán bằng dữ liệu hiện có (mô hình được huấn luyện cho cả các trường hợp thiếu điểm); kết quả ghi rõ đang thiếu gì ở `missingInputs`. Chỉ cần lớp có sinh viên và đã điểm danh ít nhất một buổi, nếu không trả 400; 503 nếu ML service không khả dụng. |
 | `GET` | `/api/sections/{sectionId}/risk-summary` | Admin hoặc Lecturer | Tổng hợp số sinh viên theo mức rủi ro của lớp (dùng vẽ biểu đồ dashboard), tính trên kết quả dự đoán mới nhất của từng sinh viên. |
-| `GET` | `/api/sections/{sectionId}/risks` | Admin hoặc Lecturer | Kết quả dự đoán mới nhất của từng sinh viên trong lớp, lọc theo mức rủi ro, sắp xếp xác suất giảm dần. Lớp chưa từng dự đoán thì trả danh sách rỗng (gọi POST predict trước). |
+| `GET` | `/api/sections/{sectionId}/risks` | Admin hoặc Lecturer | Kết quả dự đoán mới nhất của từng sinh viên trong lớp, lọc theo mức rủi ro, sắp xếp xác suất giảm dần. Lớp chưa từng dự đoán thì trả danh sách rỗng (gọi POST predict trước). Mỗi dòng có `missingInputs`: các đầu vào chưa có lúc dự đoán (`assignment_score`, `midterm_score`, `prior_gpa`), rỗng nghĩa là đủ dữ liệu. |
+
+## Cổng giảng viên
+
+| Method | Đường dẫn | Quyền | Mô tả |
+|---|---|---|---|
+| `GET` | `/api/lecturers/me/timetable` | Lecturer | Lịch dạy hằng tuần của một học kỳ: môn, thứ, tiết, giờ, phòng, tòa, lầu, sĩ số, số tín chỉ và lịch thi. Sắp theo thứ rồi tiết. Không truyền semesterId thì lấy học kỳ hiện tại (nếu giảng viên không dạy học kỳ đó thì lấy học kỳ gần nhất có lớp); semesterId không tồn tại trả 404. Lớp chưa xếp lịch không nằm trong `items` mà được đếm ở `unscheduledCount`. |
+| `GET` | `/api/lecturers/me/schedule` | Lecturer | Lịch dạy theo ngày trong khoảng from..to (mặc định tuần hiện tại, thứ hai đến chủ nhật; tối đa 92 ngày, quá thì 400). Mỗi dòng là một buổi dạy cụ thể với số buổi (`sessionNo`/`totalSessions`) của lớp trong học kỳ. Chỉ tính các ngày nằm trong học kỳ và không vượt tổng số buổi của lớp. |
 
 ## Cảnh báo
 
@@ -137,9 +144,10 @@ Giảng viên gửi thông tin sinh viên, Admin duyệt hoặc từ chối.
 | Method | Đường dẫn | Quyền | Mô tả |
 |---|---|---|---|
 | `GET` | `/api/students/me/exams` | Student | Điểm thi cuối kỳ và lịch thi (ngày, giờ, phòng, tòa, lầu) của từng lớp. Lọc theo semesterId nếu muốn; mặc định tất cả học kỳ, mới nhất trước. |
-| `GET` | `/api/students/me/risks` | Student | Mức rủi ro của sinh viên ở từng lớp (kết quả dự đoán mới nhất), kèm các yếu tố chính và gợi ý cải thiện. Xác suất cao trước. Lớp chưa được dự đoán thì không có trong danh sách. |
+| `GET` | `/api/students/me/risks` | Student | Mức rủi ro của sinh viên ở từng lớp (kết quả dự đoán mới nhất), kèm các yếu tố chính và gợi ý cải thiện. Xác suất cao trước. Lớp chưa được dự đoán thì không có trong danh sách. Có `missingInputs` như bên giảng viên để giao diện ghi chú "dự đoán dựa trên dữ liệu hiện có". |
+| `POST` | `/api/students/me/sections/{sectionId}/predict` | Student | Sinh viên tự dự đoán nguy cơ rớt của mình trong một lớp, không cần giảng viên chạy trước và **không cần có đủ điểm**: dùng chuyên cần và các điểm đã có, điểm nào chưa có thì bỏ qua (ghi ở `missingInputs`). Trả về như một phần tử của `me/risks`. Kết quả được lưu vào lịch sử nhưng không tự gửi cảnh báo. 404 nếu không đăng ký lớp; 409 nếu môn đã có kết quả cuối kỳ; 400 nếu lớp chưa điểm danh buổi nào; 503 nếu ML service không khả dụng. |
 | `GET` | `/api/students/me/schedule` | Student | Lịch học theo ngày trong khoảng from..to (mặc định tuần hiện tại, thứ hai đến chủ nhật; tối đa 92 ngày). Mỗi dòng là một buổi học cụ thể với số buổi (SessionNo) của lớp trong học kỳ. Chỉ tính các ngày nằm trong học kỳ và không vượt tổng số buổi của lớp. |
-| `GET` | `/api/students/me/sections` | Student | Các lớp sinh viên đang học (mới nhất trước), kèm số buổi vắng, điểm tổng và mức rủi ro hiện tại. |
+| `GET` | `/api/students/me/sections` | Student | Các lớp sinh viên đang học (mới nhất trước), kèm số buổi vắng, điểm tổng, mức rủi ro hiện tại và `isFinished` (môn đã có kết quả cuối kỳ). |
 | `GET` | `/api/students/me/sections/{sectionId}` | Student | Chi tiết một lớp của sinh viên: các điểm thành phần, trọng số, lịch sử điểm danh. Lớp không đăng ký trả 404. |
 | `GET` | `/api/students/me/timetable` | Student | Thời khóa biểu hằng tuần của một học kỳ: môn, giảng viên, thứ, tiết, giờ học, phòng, tòa, lầu. Sắp theo thứ rồi tiết. Không truyền semesterId thì lấy học kỳ hiện tại (nếu sinh viên không học học kỳ đó thì lấy học kỳ gần nhất có đăng ký). Lớp chưa xếp lịch không có trong danh sách. |
 | `GET` | `/api/students/me/transcript` | Student | Bảng điểm toàn khóa: điểm thành phần và điểm tổng từng môn (kèm điểm quy đổi thang 4), GPA từng học kỳ, GPA từng năm học và GPA tích lũy. GPA tính theo tín chỉ; môn không đạt tính 0; môn đang học (chưa có kết quả) không tính vào GPA. |

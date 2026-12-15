@@ -72,12 +72,12 @@ public class RiskController(AppDbContext db, SectionAccessService access, RiskSe
             .Select(p => new
             {
                 p.EnrollmentId, p.Enrollment.StudentId, p.Enrollment.Student.StudentCode, p.Enrollment.Student.User.FullName,
-                p.Probability, p.RiskLevel, p.TopFactors, p.PredictedAt,
+                p.Probability, p.RiskLevel, p.TopFactors, p.PredictedAt, p.MissingInputs,
             })
             .ToListAsync();
 
         return Ok(rows.Select(r => new RiskItem(r.EnrollmentId, r.StudentId, r.StudentCode, r.FullName,
-            r.Probability, r.RiskLevel, RiskService.ParseFactors(r.TopFactors), r.PredictedAt)).ToList());
+            r.Probability, r.RiskLevel, RiskService.ParseFactors(r.TopFactors), r.PredictedAt, RiskService.ParseMissing(r.MissingInputs))).ToList());
     }
 
     /// <summary>Lịch sử dự đoán của một sinh viên trong lớp (theo EnrollmentId), cũ trước mới sau, dùng vẽ biểu đồ xu hướng.</summary>

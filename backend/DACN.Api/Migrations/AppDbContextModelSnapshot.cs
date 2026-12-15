@@ -446,6 +446,11 @@ namespace DACN.Api.Migrations
                     b.Property<int>("EnrollmentId")
                         .HasColumnType("int");
 
+                    b.Property<string>("MissingInputs")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int>("ModelVersionId")
                         .HasColumnType("int");
 

@@ -23,7 +23,15 @@ import {
 import type { Row, Session } from "../types";
 import { SectionRequests } from "./RequestPages";
 import { request, send } from "../lib/api";
-import { date, hm, num, roleName, riskName, cn } from "../lib/format";
+import {
+  date,
+  hm,
+  num,
+  roleName,
+  riskName,
+  cn,
+  missingNames,
+} from "../lib/format";
 import {
   useLoad,
   Status,
@@ -1453,6 +1461,11 @@ export function RiskPage({
                   render: (v) => <RiskBadge level={v} />,
                 },
                 {
+                  key: "missingInputs",
+                  label: "DỮ LIỆU",
+                  render: (v: string[]) => <MissingNote missing={v} />,
+                },
+                {
                   key: "topFactors",
                   label: "YẾU TỐ CHÍNH",
                   render: (v) => (
@@ -1510,6 +1523,19 @@ export function RiskPage({
         )}
       </Panel>
     </>
+  );
+}
+
+/** Dự đoán vẫn chạy khi thiếu điểm; chỉ cần nói rõ đang thiếu gì để người xem biết độ chắc chắn. */
+export function MissingNote({ missing }: { missing?: string[] }) {
+  if (!missing?.length) return <span className="muted">Đủ dữ liệu</span>;
+  return (
+    <span
+      className="muted"
+      title={`Dự đoán dựa trên dữ liệu hiện có. Chưa có: ${missing.map((m) => missingNames[m] || m).join(", ")}`}
+    >
+      Chưa có {missing.map((m) => missingNames[m] || m).join(", ")}
+    </span>
   );
 }
 

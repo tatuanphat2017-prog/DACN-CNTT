@@ -188,6 +188,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<RiskPrediction>(e =>
         {
             e.Property(x => x.RiskLevel).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.MissingInputs).HasMaxLength(100);
             e.HasIndex(x => new { x.EnrollmentId, x.PredictedAt });
             e.HasOne(x => x.Enrollment).WithMany(en => en.RiskPredictions)
                 .HasForeignKey(x => x.EnrollmentId).OnDelete(DeleteBehavior.Cascade);
