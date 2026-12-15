@@ -16,16 +16,25 @@ public record SectionDetail(
     int TotalSessions, SectionWeights Weights, int StudentCount, SectionScheduleInfo? Schedule);
 
 /// <summary>
-/// Lịch học hằng tuần và lịch thi của lớp. Nhóm lịch học (Weekday, StartPeriod, PeriodCount, RoomId) phải điền đủ cả bốn hoặc bỏ trống cả bốn.
-/// Weekday 2..8 = Thứ hai..Chủ nhật; tiết 1..12 (tiết 1 bắt đầu 07:00, mỗi tiết 45 phút). Lịch thi: ExamDate bắt buộc nếu có giờ hoặc phòng thi.
+/// Một buổi học cố định hằng tuần. Cả bốn trường đều bắt buộc. Weekday 2..8 = Thứ hai..Chủ nhật;
+/// tiết 1..12 (tiết 1 bắt đầu 07:00, mỗi tiết 45 phút).
+/// </summary>
+public record SectionMeetingRequest(int? Weekday, int? StartPeriod, int? PeriodCount, int? RoomId);
+
+/// <summary>
+/// Lịch của lớp. Meetings là các buổi học hằng tuần (một lớp có thể học nhiều thứ trong tuần; bỏ trống = chưa xếp lịch học).
+/// Lịch thi: ExamDate bắt buộc nếu có giờ hoặc phòng thi.
 /// </summary>
 public record SectionScheduleRequest(
-    int? Weekday, int? StartPeriod, int? PeriodCount, int? RoomId,
+    List<SectionMeetingRequest>? Meetings,
     DateOnly? ExamDate, TimeOnly? ExamStartTime, int? ExamRoomId);
 
+public record SectionMeetingInfo(
+    int Weekday, int StartPeriod, int PeriodCount, TimeOnly StartTime, TimeOnly EndTime,
+    int RoomId, string RoomCode, string Building, int Floor);
+
 public record SectionScheduleInfo(
-    int? Weekday, int? StartPeriod, int? PeriodCount, TimeOnly? StartTime, TimeOnly? EndTime,
-    int? RoomId, string? RoomCode, string? Building, int? Floor,
+    List<SectionMeetingInfo> Meetings,
     DateOnly? ExamDate, TimeOnly? ExamStartTime, int? ExamRoomId, string? ExamRoomCode, string? ExamBuilding, int? ExamFloor);
 
 public record UpsertSectionRequest(

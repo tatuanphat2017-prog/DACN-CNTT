@@ -36,22 +36,25 @@ public class LecturerPortalController(AppDbContext db, ICurrentUser user) : ApiC
             return NotFound();
 
         var sections = db.CourseSections.AsNoTracking().Where(s => s.LecturerId == lecturerId && s.SemesterId == semester.Id);
-        var unscheduled = await sections.CountAsync(s => s.Weekday == null);
-        var rows = await sections.Where(s => s.Weekday != null)
-            .OrderBy(s => s.Weekday).ThenBy(s => s.StartPeriod)
-            .Select(s => new
+        var unscheduled = await sections.CountAsync(s => !s.Meetings.Any());
+        var rows = await db.SectionMeetings.AsNoTracking()
+            .Where(m => m.CourseSection.LecturerId == lecturerId && m.CourseSection.SemesterId == semester.Id)
+            .OrderBy(m => m.Weekday).ThenBy(m => m.StartPeriod)
+            .Select(m => new
             {
-                s.Id, s.Code, CourseCode = s.Course.Code, s.Course.Name, s.Course.Credits, StudentCount = s.Enrollments.Count,
-                s.Weekday, s.StartPeriod, s.PeriodCount, Room = s.Room!.Code, s.Room.Building, s.Room.Floor,
-                s.ExamDate, s.ExamStartTime, ExamRoom = s.ExamRoom!.Code, ExamBuilding = s.ExamRoom.Building, ExamFloor = (int?)s.ExamRoom.Floor,
+                Id = m.CourseSectionId, m.CourseSection.Code, CourseCode = m.CourseSection.Course.Code, m.CourseSection.Course.Name,
+                m.CourseSection.Course.Credits, StudentCount = m.CourseSection.Enrollments.Count,
+                m.Weekday, m.StartPeriod, m.PeriodCount, Room = m.Room.Code, m.Room.Building, m.Room.Floor,
+                m.CourseSection.ExamDate, m.CourseSection.ExamStartTime, ExamRoom = m.CourseSection.ExamRoom!.Code,
+                ExamBuilding = m.CourseSection.ExamRoom.Building, ExamFloor = (int?)m.CourseSection.ExamRoom.Floor,
             })
             .ToListAsync();
 
         var items = rows.Select(r =>
         {
-            var (start, end) = Timetable.Range(r.StartPeriod!.Value, r.PeriodCount!.Value);
-            return new TeachingItem(r.Id, r.Code, r.CourseCode, r.Name, r.Credits, r.StudentCount, r.Weekday!.Value,
-                r.StartPeriod.Value, r.PeriodCount.Value, start, end, r.Room, r.Building, r.Floor,
+            var (start, end) = Timetable.Range(r.StartPeriod, r.PeriodCount);
+            return new TeachingItem(r.Id, r.Code, r.CourseCode, r.Name, r.Credits, r.StudentCount, r.Weekday,
+                r.StartPeriod, r.PeriodCount, start, end, r.Room, r.Building, r.Floor,
                 r.ExamDate, r.ExamStartTime, r.ExamRoom, r.ExamBuilding, r.ExamFloor);
         }).ToList();
         return Ok(new MyTeachingTimetable(semester.Id, semester.Name, Timetable.AcademicYear(semester.StartDate), unscheduled, items));
@@ -78,31 +81,25 @@ public class LecturerPortalController(AppDbContext db, ICurrentUser user) : ApiC
             return InvalidField("to", "Khoảng thời gian tối đa 92 ngày");
 
         var sections = await db.CourseSections.AsNoTracking()
-            .Where(s => s.LecturerId == lecturerId && s.Weekday != null && s.Semester.StartDate <= end && s.Semester.EndDate >= start)
+            .Where(s => s.LecturerId == lecturerId && s.Meetings.Any() && s.Semester.StartDate <= end && s.Semester.EndDate >= start)
             .Select(s => new
             {
-                s.Id, s.Code, s.Course.Name, s.Weekday, s.StartPeriod, s.PeriodCount, s.TotalSessions,
+                s.Id, s.Code, s.Course.Name, s.TotalSessions,
                 SemesterStart = s.Semester.StartDate, SemesterEnd = s.Semester.EndDate,
-                Room = s.Room!.Code, s.Room.Building, s.Room.Floor,
+                Meetings = s.Meetings.Select(m => new { m.Weekday, m.StartPeriod, m.PeriodCount, m.RoomId, Room = m.Room.Code, m.Room.Building, m.Room.Floor }).ToList(),
             })
             .ToListAsync();
 
         var items = new List<TeachingSession>();
         foreach (var s in sections)
         {
-            var (startTime, endTime) = Timetable.Range(s.StartPeriod!.Value, s.PeriodCount!.Value);
-            var first = s.SemesterStart;
-            while (Timetable.Weekday(first) != s.Weekday)
-                first = first.AddDays(1);
-
-            var date = start > first ? first.AddDays((start.DayNumber - first.DayNumber + 6) / 7 * 7) : first;
-            for (; date <= end && date <= s.SemesterEnd; date = date.AddDays(7))
+            var meetings = s.Meetings.Select(m => (m.Weekday, m.StartPeriod, m.PeriodCount, m.RoomId)).ToList();
+            foreach (var o in Timetable.Occurrences(s.SemesterStart, s.SemesterEnd, s.TotalSessions, meetings, start, end))
             {
-                var sessionNo = (date.DayNumber - first.DayNumber) / 7 + 1;
-                if (sessionNo > s.TotalSessions)
-                    break;
-                items.Add(new TeachingSession(date, s.Weekday!.Value, sessionNo, s.TotalSessions, s.Id, s.Code, s.Name,
-                    startTime, endTime, s.Room, s.Building, s.Floor));
+                var m = s.Meetings.First(x => x.Weekday == o.Weekday && x.StartPeriod == o.StartPeriod);
+                var (startTime, endTime) = Timetable.Range(o.StartPeriod, o.PeriodCount);
+                items.Add(new TeachingSession(o.Date, o.Weekday, o.SessionNo, s.TotalSessions, s.Id, s.Code, s.Name,
+                    startTime, endTime, m.Room, m.Building, m.Floor));
             }
         }
         return Ok(items.OrderBy(i => i.Date).ThenBy(i => i.StartTime).ToList());

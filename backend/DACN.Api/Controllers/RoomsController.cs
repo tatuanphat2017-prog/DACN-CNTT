@@ -80,7 +80,7 @@ public class RoomsController(AppDbContext db) : ApiControllerBase
         var room = await db.Rooms.FirstOrDefaultAsync(r => r.Id == id);
         if (room is null)
             return NotFound();
-        if (await db.CourseSections.AnyAsync(s => s.RoomId == id || s.ExamRoomId == id))
+        if (await db.SectionMeetings.AnyAsync(m => m.RoomId == id) || await db.CourseSections.AnyAsync(s => s.ExamRoomId == id))
             return ConflictProblem("Phòng đang được dùng cho lớp học phần, không xóa được");
 
         db.Rooms.Remove(room);
