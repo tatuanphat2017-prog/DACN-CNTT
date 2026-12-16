@@ -2718,3 +2718,59 @@ tbody tr.clickable {
     gap: 6px;
   }
 }
+
+/* Lớp có nhiều buổi học mỗi tuần */
+.meeting-row {
+  margin-bottom: 12px;
+  padding: 12px 14px 4px;
+  border: 1px solid #ffffff2e;
+  border-radius: 12px;
+  background: #ffffff0d;
+}
+.meeting-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.link-danger {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #ffb4a8;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.form-hint {
+  margin: 0 0 10px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+.add-meeting {
+  margin-bottom: 14px;
+}
+.meeting-chip {
+  display: inline-block;
+  margin-right: 14px;
+}
+.course-schedule > div + div {
+  margin-top: 6px;
+}
+.student-course .meeting-line {
+  font-size: 13px;
+  opacity: 0.85;
+  text-align: left;
+}
+.student-course .finished-badge,
+.finished-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #e3f4ea;
+  color: #14452f !important;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 1;
+}

@@ -57,31 +57,58 @@ lecs = call("GET", "/lecturers", token=admin)[1]
 lid1, lid2 = lecs[0]["id"], lecs[1]["id"]
 w = {"attendanceWeight": 0.1, "assignmentWeight": 0.2, "midtermWeight": 0.2, "finalWeight": 0.5}
 # Thứ 7 (7), tiết 1-2: demo chỉ dùng thứ 2..6 nên không đụng lớp có sẵn
-sched = {"weekday": 7, "startPeriod": 1, "periodCount": 2, "roomId": r1["id"], "examDate": str(date(2027, 1, 9)), "examStartTime": "08:00:00", "examRoomId": r2["id"]}
+m1 = {"weekday": 7, "startPeriod": 1, "periodCount": 2, "roomId": r1["id"]}
+sched = {"meetings": [m1], "examDate": str(date(2027, 1, 9)), "examStartTime": "08:00:00", "examRoomId": r2["id"]}
 base = {"code": f"L{RUN}.A", "courseId": course_id, "semesterId": cur["id"], "lecturerId": lid1, "totalSessions": 15, "weights": w}
 s, sec, _ = call("POST", "/sections", {**base, "schedule": sched}, admin)
 check("Tạo lớp có lịch học và lịch thi → 201", 201, s)
 sc = sec["schedule"]
-check("Giờ học: tiết 1-2 = 07:00 – 08:35", ("07:00", "08:35"), (hhmm(sc["startTime"]), hhmm(sc["endTime"])))
-check("Phòng học trả kèm tòa, lầu", (f"T{RUN}", "T9", 5), (sc["roomCode"], sc["building"], sc["floor"]))
+check("Lớp có 1 buổi học hằng tuần", 1, len(sc["meetings"]))
+mt = sc["meetings"][0]
+check("Giờ học: tiết 1-2 = 07:00 – 08:35", ("07:00", "08:35"), (hhmm(mt["startTime"]), hhmm(mt["endTime"])))
+check("Phòng học trả kèm tòa, lầu", (f"T{RUN}", "T9", 5), (mt["roomCode"], mt["building"], mt["floor"]))
 check("Lịch thi trả kèm phòng thi", ("2027-01-09", "08:00", f"V{RUN}", 3), (sc["examDate"], hhmm(sc["examStartTime"]), sc["examRoomCode"], sc["examFloor"]))
 check("GET lớp trả lại lịch", sc, call("GET", f"/sections/{sec['id']}", token=admin)[1]["schedule"])
 
 second = {**base, "code": f"L{RUN}.B", "lecturerId": lid2}
-check("Trùng phòng cùng thứ, giao tiết → 409", 409, call("POST", "/sections", {**second, "schedule": {**sched, "startPeriod": 2}}, admin)[0])
+check("Trùng phòng cùng thứ, giao tiết → 409", 409, call("POST", "/sections", {**second, "schedule": {**sched, "meetings": [{**m1, "startPeriod": 2}]}}, admin)[0])
 check("Trùng giảng viên cùng thứ, giao tiết → 409", 409,
-      call("POST", "/sections", {**second, "lecturerId": lid1, "schedule": {**sched, "roomId": r2["id"]}}, admin)[0])
-s, ok2, _ = call("POST", "/sections", {**second, "schedule": {**sched, "startPeriod": 3}}, admin)
+      call("POST", "/sections", {**second, "lecturerId": lid1, "schedule": {**sched, "meetings": [{**m1, "roomId": r2["id"]}]}}, admin)[0])
+s, ok2, _ = call("POST", "/sections", {**second, "schedule": {**sched, "meetings": [{**m1, "startPeriod": 3}]}}, admin)
 check("Cùng phòng nhưng tiết liền kề (không giao) → 201", 201, s)
-check("Lịch học thiếu trường (chỉ có Weekday) → 400", 400, call("POST", "/sections", {**second, "code": f"L{RUN}.C", "schedule": {"weekday": 7}}, admin)[0])
-check("Tiết vượt quá 12 → 400", 400, call("POST", "/sections", {**second, "code": f"L{RUN}.C", "schedule": {**sched, "startPeriod": 12, "periodCount": 2}}, admin)[0])
-check("Thứ không hợp lệ (9) → 400", 400, call("POST", "/sections", {**second, "code": f"L{RUN}.C", "schedule": {**sched, "weekday": 9}}, admin)[0])
-check("Phòng học không tồn tại → 400", 400, call("POST", "/sections", {**second, "code": f"L{RUN}.C", "schedule": {**sched, "roomId": 99999}}, admin)[0])
+check("Lịch học thiếu trường (chỉ có Weekday) → 400", 400, call("POST", "/sections", {**second, "code": f"L{RUN}.C", "schedule": {"meetings": [{"weekday": 7}]}}, admin)[0])
+check("Tiết vượt quá 12 → 400", 400, call("POST", "/sections", {**second, "code": f"L{RUN}.C", "schedule": {**sched, "meetings": [{**m1, "startPeriod": 12, "periodCount": 2}]}}, admin)[0])
+check("Thứ không hợp lệ (9) → 400", 400, call("POST", "/sections", {**second, "code": f"L{RUN}.C", "schedule": {**sched, "meetings": [{**m1, "weekday": 9}]}}, admin)[0])
+check("Phòng học không tồn tại → 400", 400, call("POST", "/sections", {**second, "code": f"L{RUN}.C", "schedule": {**sched, "meetings": [{**m1, "roomId": 99999}]}}, admin)[0])
 check("Có giờ thi nhưng thiếu ngày thi → 400", 400,
       call("POST", "/sections", {**second, "code": f"L{RUN}.C", "schedule": {**sched, "examDate": None}}, admin)[0])
 s, bare, _ = call("POST", "/sections", {**second, "code": f"L{RUN}.D"}, admin)
 check("Lớp không xếp lịch vẫn tạo được (Schedule bỏ trống)", (201, None), (s, bare["schedule"]))
 call("DELETE", f"/sections/{bare['id']}", token=admin)
+print("== Lớp học nhiều buổi mỗi tuần ==")
+sat = {"weekday": 7, "startPeriod": 6, "periodCount": 2, "roomId": r1["id"]}
+sun = {"weekday": 8, "startPeriod": 6, "periodCount": 2, "roomId": r1["id"]}
+multi = {**base, "code": f"L{RUN}.M", "totalSessions": 4, "schedule": {"meetings": [sun, sat]}}
+s, mt_sec, _ = call("POST", "/sections", multi, admin)
+check("Tạo lớp học thứ bảy và chủ nhật → 201", 201, s)
+check("Lớp trả 2 buổi, xếp theo thứ", [7, 8], [m["weekday"] for m in mt_sec["schedule"]["meetings"]])
+check("Hai buổi của cùng lớp giao nhau → 400", 400,
+      call("POST", "/sections", {**multi, "code": f"L{RUN}.N", "schedule": {"meetings": [sat, {**sat, "startPeriod": 7}]}}, admin)[0])
+check("Buổi thứ hai của lớp khác trùng phòng (chủ nhật) → 409", 409,
+      call("POST", "/sections", {**second, "code": f"L{RUN}.N", "schedule": {"meetings": [{**sun, "startPeriod": 7}]}}, admin)[0])
+check("Quá 7 buổi mỗi tuần → 400", 400,
+      call("POST", "/sections", {**multi, "code": f"L{RUN}.N", "schedule": {"meetings": [{**sat, "weekday": 2 + i % 7, "startPeriod": 1 + i // 7 * 2} for i in range(8)]}}, admin)[0])
+first = date.fromisoformat(cur["startDate"])
+first_sat = first + timedelta(days=(5 - first.weekday()) % 7)
+s, sess, _ = call("GET", f"/lecturers/me/schedule?from={first_sat}&to={first_sat + timedelta(days=13)}", token=gv1)
+mine = [x for x in sess if x["sectionId"] == mt_sec["id"]]
+check("Lịch dạy theo ngày có 4 buổi của lớp (T7, CN, T7, CN)", (200, [7, 8, 7, 8]), (s, [x["weekday"] for x in mine]))
+check("SessionNo đánh số liên tục 1..4", [1, 2, 3, 4], [x["sessionNo"] for x in mine])
+s, upd2, _ = call("PUT", f"/sections/{mt_sec['id']}", {**multi, "schedule": {"meetings": [sat]}}, admin)
+check("Sửa còn 1 buổi/tuần → lớp chỉ còn 1 buổi", (200, 1), (s, len(upd2["schedule"]["meetings"])))
+call("DELETE", f"/sections/{mt_sec['id']}", token=admin)
+check("Xóa lớp thì xóa luôn các buổi học (phòng gỡ được sau cùng)", 404, call("GET", f"/sections/{mt_sec['id']}", token=admin)[0])
+
 check("Xóa phòng đang dùng → 409", 409, call("DELETE", f"/rooms/{r1['id']}", token=admin)[0])
 check("Giảng viên sửa lớp → 403", 403, call("PUT", f"/sections/{sec['id']}", {**base, "schedule": sched}, gv1)[0])
 s, cleared, _ = call("PUT", f"/sections/{sec['id']}", base, admin)

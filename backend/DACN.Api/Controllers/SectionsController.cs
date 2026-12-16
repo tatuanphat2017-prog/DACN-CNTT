@@ -67,7 +67,7 @@ public class SectionsController(AppDbContext db, ICurrentUser user, SectionAcces
 
     /// <summary>
     /// Mở lớp học phần. Tổng 4 trọng số phải bằng 1. Mã lớp trùng trả 409; môn, học kỳ, giảng viên, phòng không tồn tại trả 400.
-    /// Lịch học (Schedule) không bắt buộc; trùng phòng hoặc trùng giảng viên cùng học kỳ, cùng thứ, giao tiết trả 409.
+    /// Lịch học (Schedule.Meetings, một lớp có thể học nhiều buổi mỗi tuần) không bắt buộc; trùng phòng hoặc trùng giảng viên cùng học kỳ, cùng thứ, giao tiết trả 409.
     /// </summary>
     [HttpPost]
     [Authorize(Roles = Roles.Admin)]
@@ -103,7 +103,7 @@ public class SectionsController(AppDbContext db, ICurrentUser user, SectionAcces
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(int id, UpsertSectionRequest request)
     {
-        var section = await db.CourseSections.FirstOrDefaultAsync(s => s.Id == id);
+        var section = await db.CourseSections.Include(s => s.Meetings).FirstOrDefaultAsync(s => s.Id == id);
         if (section is null)
             return NotFound();
         if (await Validate(request) is { } invalid)
@@ -227,35 +227,44 @@ public class SectionsController(AppDbContext db, ICurrentUser user, SectionAcces
         if (detail is null)
             return null;
 
-        var section = await db.CourseSections.AsNoTracking().Include(s => s.Room).Include(s => s.ExamRoom).FirstAsync(s => s.Id == id);
+        var section = await db.CourseSections.AsNoTracking().Include(s => s.ExamRoom)
+            .Include(s => s.Meetings).ThenInclude(m => m.Room).FirstAsync(s => s.Id == id);
         return detail with { Schedule = ToScheduleInfo(section) };
     }
 
     private static SectionScheduleInfo? ToScheduleInfo(CourseSection s)
     {
-        if (s.Weekday is null && s.ExamDate is null)
+        if (s.Meetings.Count == 0 && s.ExamDate is null)
             return null;
-        TimeOnly? start = null, end = null;
-        if (s is { StartPeriod: { } sp, PeriodCount: { } pc })
-            (start, end) = Timetable.Range(sp, pc);
-        return new SectionScheduleInfo(s.Weekday, s.StartPeriod, s.PeriodCount, start, end,
-            s.RoomId, s.Room?.Code, s.Room?.Building, s.Room?.Floor,
+        var meetings = s.Meetings.OrderBy(m => m.Weekday).ThenBy(m => m.StartPeriod).Select(m =>
+        {
+            var (start, end) = Timetable.Range(m.StartPeriod, m.PeriodCount);
+            return new SectionMeetingInfo(m.Weekday, m.StartPeriod, m.PeriodCount, start, end,
+                m.RoomId, m.Room.Code, m.Room.Building, m.Room.Floor);
+        }).ToList();
+        return new SectionScheduleInfo(meetings,
             s.ExamDate, s.ExamStartTime, s.ExamRoomId, s.ExamRoom?.Code, s.ExamRoom?.Building, s.ExamRoom?.Floor);
     }
 
-    /// <summary>Kiểm tra trùng phòng / trùng giảng viên (cùng học kỳ, cùng thứ, giao tiết). Trả 409 nếu trùng.</summary>
+    /// <summary>Kiểm tra trùng phòng / trùng giảng viên với các lớp khác (cùng học kỳ, cùng thứ, giao tiết) cho từng buổi học. Trả 409 nếu trùng.</summary>
     private async Task<IActionResult?> ScheduleConflict(UpsertSectionRequest request, int? sectionId)
     {
-        if (request.Schedule is not { Weekday: { } day, StartPeriod: { } start, PeriodCount: { } count, RoomId: { } roomId })
+        if (request.Schedule?.Meetings is not { Count: > 0 } meetings)
             return null;
 
-        var end = start + count;     // tiết kết thúc (không tính)
-        var overlapping = db.CourseSections.Where(o => o.Id != sectionId && o.SemesterId == request.SemesterId && o.Weekday == day
-                                                       && o.StartPeriod < end && start < o.StartPeriod + o.PeriodCount);
-        if (await overlapping.AnyAsync(o => o.RoomId == roomId))
-            return ConflictProblem("Phòng học đã có lớp khác vào thứ và tiết này");
-        if (await overlapping.AnyAsync(o => o.LecturerId == request.LecturerId))
-            return ConflictProblem("Giảng viên đã có lớp khác vào thứ và tiết này");
+        foreach (var m in meetings)
+        {
+            var day = m.Weekday!.Value;
+            var start = m.StartPeriod!.Value;
+            var end = start + m.PeriodCount!.Value;     // tiết kết thúc (không tính)
+            var roomId = m.RoomId!.Value;
+            var overlapping = db.SectionMeetings.Where(o => o.CourseSectionId != sectionId && o.CourseSection.SemesterId == request.SemesterId
+                                                            && o.Weekday == day && o.StartPeriod < end && start < o.StartPeriod + o.PeriodCount);
+            if (await overlapping.AnyAsync(o => o.RoomId == roomId))
+                return ConflictProblem("Phòng học đã có lớp khác vào thứ và tiết này");
+            if (await overlapping.AnyAsync(o => o.CourseSection.LecturerId == request.LecturerId))
+                return ConflictProblem("Giảng viên đã có lớp khác vào thứ và tiết này");
+        }
         return null;
     }
 
@@ -280,18 +289,31 @@ public class SectionsController(AppDbContext db, ICurrentUser user, SectionAcces
         if (s is null)
             return null;
 
-        var given = new object?[] { s.Weekday, s.StartPeriod, s.PeriodCount, s.RoomId }.Count(x => x is not null);
-        if (given is not (0 or 4))
-            return InvalidField("Schedule", "Lịch học phải điền đủ Weekday, StartPeriod, PeriodCount, RoomId hoặc bỏ trống cả bốn");
-        if (given == 4)
+        var meetings = s.Meetings ?? [];
+        if (meetings.Count > 7)
+            return InvalidField("Schedule.Meetings", "Một lớp tối đa 7 buổi học mỗi tuần");
+        foreach (var m in meetings)
         {
-            if (s.Weekday is < 2 or > 8)
-                return InvalidField("Schedule.Weekday", "Thứ phải từ 2 (Thứ hai) đến 8 (Chủ nhật)");
-            if (s.StartPeriod is < 1 or > Timetable.PeriodsPerDay || s.PeriodCount < 1 || s.StartPeriod + s.PeriodCount - 1 > Timetable.PeriodsPerDay)
-                return InvalidField("Schedule.StartPeriod", $"Tiết học phải nằm trong khoảng 1–{Timetable.PeriodsPerDay}");
-            if (!await db.Rooms.AnyAsync(r => r.Id == s.RoomId))
-                return InvalidField("Schedule.RoomId", "Phòng học không tồn tại");
+            if (m.Weekday is null || m.StartPeriod is null || m.PeriodCount is null || m.RoomId is null)
+                return InvalidField("Schedule.Meetings", "Mỗi buổi học phải điền đủ Weekday, StartPeriod, PeriodCount, RoomId");
+            if (m.Weekday is < 2 or > 8)
+                return InvalidField("Schedule.Meetings.Weekday", "Thứ phải từ 2 (Thứ hai) đến 8 (Chủ nhật)");
+            if (m.StartPeriod is < 1 or > Timetable.PeriodsPerDay || m.PeriodCount < 1 || m.StartPeriod + m.PeriodCount - 1 > Timetable.PeriodsPerDay)
+                return InvalidField("Schedule.Meetings.StartPeriod", $"Tiết học phải nằm trong khoảng 1–{Timetable.PeriodsPerDay}");
         }
+        // Hai buổi của cùng một lớp không được giao nhau trong một ngày
+        for (var i = 0; i < meetings.Count; i++)
+            for (var j = i + 1; j < meetings.Count; j++)
+            {
+                var a = meetings[i];
+                var b = meetings[j];
+                if (a.Weekday == b.Weekday && a.StartPeriod < b.StartPeriod + b.PeriodCount && b.StartPeriod < a.StartPeriod + a.PeriodCount)
+                    return InvalidField("Schedule.Meetings", "Hai buổi học của lớp bị trùng thứ và tiết với nhau");
+            }
+        var roomIds = meetings.Select(m => m.RoomId!.Value).Distinct().ToList();
+        if (roomIds.Count > 0 && await db.Rooms.CountAsync(r => roomIds.Contains(r.Id)) != roomIds.Count)
+            return InvalidField("Schedule.Meetings.RoomId", "Phòng học không tồn tại");
+
         if ((s.ExamStartTime is not null || s.ExamRoomId is not null) && s.ExamDate is null)
             return InvalidField("Schedule.ExamDate", "Phải có ngày thi khi đã nhập giờ hoặc phòng thi");
         if (s.ExamRoomId is { } examRoom && !await db.Rooms.AnyAsync(r => r.Id == examRoom))
@@ -299,7 +321,7 @@ public class SectionsController(AppDbContext db, ICurrentUser user, SectionAcces
         return null;
     }
 
-    private static void Apply(CourseSection section, UpsertSectionRequest request)
+    private void Apply(CourseSection section, UpsertSectionRequest request)
     {
         section.Code = request.Code.Trim();
         section.CourseId = request.CourseId;
@@ -312,12 +334,15 @@ public class SectionsController(AppDbContext db, ICurrentUser user, SectionAcces
         section.FinalWeight = request.Weights.FinalWeight;
 
         var schedule = request.Schedule;
-        section.Weekday = schedule?.Weekday;
-        section.StartPeriod = schedule?.StartPeriod;
-        section.PeriodCount = schedule?.PeriodCount;
-        section.RoomId = schedule?.RoomId;
         section.ExamDate = schedule?.ExamDate;
         section.ExamStartTime = schedule?.ExamStartTime;
         section.ExamRoomId = schedule?.ExamRoomId;
+
+        // Thay toàn bộ lịch học hằng tuần
+        db.SectionMeetings.RemoveRange(section.Meetings);
+        section.Meetings = (schedule?.Meetings ?? []).Select(m => new SectionMeeting
+        {
+            Weekday = m.Weekday!.Value, StartPeriod = m.StartPeriod!.Value, PeriodCount = m.PeriodCount!.Value, RoomId = m.RoomId!.Value,
+        }).ToList();
     }
 }

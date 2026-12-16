@@ -71,13 +71,14 @@ export function LecturerDashboard({
   }, [key, token]);
 
   const todayWeekday = new Date().getDay() === 0 ? 8 : new Date().getDay() + 1;
+  // Mỗi buổi học hôm nay là một dòng (một lớp có thể có nhiều buổi trong tuần)
   const today = current
-    .filter((s) => extra[s.id]?.schedule?.weekday === todayWeekday)
-    .sort((a, b) =>
-      String(extra[a.id].schedule!.startTime).localeCompare(
-        String(extra[b.id].schedule!.startTime),
-      ),
-    );
+    .flatMap((s) =>
+      ((extra[s.id]?.schedule?.meetings as Row[]) || [])
+        .filter((m) => m.weekday === todayWeekday)
+        .map((m) => ({ s, m })),
+    )
+    .sort((a, b) => String(a.m.startTime).localeCompare(String(b.m.startTime)));
   const totalStudents = current.reduce((n, s) => n + (s.studentCount || 0), 0);
   const highRisk = current.reduce(
     (n, s) => n + (extra[s.id]?.risk?.high || 0),
@@ -120,12 +121,11 @@ export function LecturerDashboard({
       >
         {today.length ? (
           <div className="today-list">
-            {today.map((s) => {
-              const sch = extra[s.id].schedule!;
+            {today.map(({ s, m: sch }) => {
               return (
                 <button
                   className="today-row"
-                  key={s.id}
+                  key={`${s.id}-${sch.startPeriod}`}
                   onClick={() => onSection(s)}
                 >
                   <b className="today-time">
@@ -188,21 +188,25 @@ export function LecturerDashboard({
                   </span>
                 </div>
                 <h3>{s.courseName}</h3>
-                {sch ? (
+                {sch?.meetings?.length ? (
                   <div className="course-schedule">
-                    <span>
-                      <b>
-                        {weekdayName(sch.weekday)} · {hm(sch.startTime)}–
-                        {hm(sch.endTime)}
-                      </b>
-                    </span>
-                    <Place
-                      building={sch.building}
-                      floor={sch.floor}
-                      room={sch.roomCode}
-                      from={sch.startPeriod}
-                      to={sch.startPeriod + sch.periodCount - 1}
-                    />
+                    {(sch.meetings as Row[]).map((m, i) => (
+                      <div key={i}>
+                        <span>
+                          <b>
+                            {weekdayName(m.weekday)} · {hm(m.startTime)}–
+                            {hm(m.endTime)}
+                          </b>
+                        </span>
+                        <Place
+                          building={m.building}
+                          floor={m.floor}
+                          room={m.roomCode}
+                          from={m.startPeriod}
+                          to={m.startPeriod + m.periodCount - 1}
+                        />
+                      </div>
+                    ))}
                   </div>
                 ) : (
                   <div className="course-schedule">

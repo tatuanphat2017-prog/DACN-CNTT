@@ -9,5 +9,5 @@ public class Room
     public int Floor { get; set; }                          // lầu
     public int Capacity { get; set; }
 
-    public ICollection<CourseSection> CourseSections { get; set; } = [];
+    public ICollection<SectionMeeting> Meetings { get; set; } = [];
 }

@@ -64,9 +64,9 @@ export function StudentDashboard({ session }: { session: Session }) {
     "/students/me/timetable",
     session.accessToken,
   );
-  const scheduleOf = new Map<number, Row>(
-    (timetable?.items || []).map((i: Row) => [i.sectionId, i]),
-  );
+  const scheduleOf = new Map<number, Row[]>();
+  for (const i of (timetable?.items || []) as Row[])
+    scheduleOf.set(i.sectionId, [...(scheduleOf.get(i.sectionId) || []), i]);
   const weekday = (n: number) =>
     n === 8
       ? "Chủ nhật"
@@ -129,21 +129,25 @@ export function StudentDashboard({ session }: { session: Session }) {
                 <p>
                   {s.semesterName} · {s.lecturerName}
                 </p>
-                {sch ? (
+                {sch?.length ? (
                   <div className="course-schedule">
-                    <span>
-                      <b>
-                        {weekday(sch.weekday)} · {hm(sch.startTime)}–
-                        {hm(sch.endTime)}
-                      </b>
-                    </span>
-                    <Place
-                      building={sch.building}
-                      floor={sch.floor}
-                      room={sch.roomCode}
-                      from={sch.startPeriod}
-                      to={sch.startPeriod + sch.periodCount - 1}
-                    />
+                    {sch.map((m, i) => (
+                      <div key={i}>
+                        <span>
+                          <b>
+                            {weekday(m.weekday)} · {hm(m.startTime)}–
+                            {hm(m.endTime)}
+                          </b>
+                        </span>
+                        <Place
+                          building={m.building}
+                          floor={m.floor}
+                          room={m.roomCode}
+                          from={m.startPeriod}
+                          to={m.startPeriod + m.periodCount - 1}
+                        />
+                      </div>
+                    ))}
                   </div>
                 ) : (
                   <div className="course-schedule">
@@ -176,6 +180,18 @@ export function MySections({ session }: { session: Session }) {
     "/students/me/sections",
     session.accessToken,
   );
+  // Lịch học hằng tuần của học kỳ hiện tại: mỗi lớp một thẻ, các buổi trong tuần ghi chung trong thẻ đó
+  const { data: timetable } = useLoad<Row>(
+    "/students/me/timetable",
+    session.accessToken,
+  );
+  const meetingsOf = new Map<number, Row[]>();
+  for (const i of (timetable?.items || []) as Row[])
+    meetingsOf.set(i.sectionId, [...(meetingsOf.get(i.sectionId) || []), i]);
+  const dayName = (n: number) =>
+    n === 8
+      ? "Chủ nhật"
+      : `Thứ ${["", "", "hai", "ba", "tư", "năm", "sáu", "bảy"][n]}`;
   const [active, setActive] = useState<Row | null>(null);
   const [detail, setDetail] = useState<Row | null>(null);
   useEffect(() => {
@@ -289,6 +305,19 @@ export function MySections({ session }: { session: Session }) {
               <p>
                 {s.semesterName} · {s.lecturerName}
               </p>
+              {meetingsOf.get(s.sectionId)?.length ? (
+                <div className="course-schedule">
+                  <span>
+                    <b>{meetingsOf.get(s.sectionId)!.length} buổi/tuần</b>
+                  </span>
+                  {meetingsOf.get(s.sectionId)!.map((m, i) => (
+                    <div key={i} className="meeting-line">
+                      {dayName(m.weekday)} · {hm(m.startTime)}–{hm(m.endTime)}{" "}
+                      · {m.roomCode}
+                    </div>
+                  ))}
+                </div>
+              ) : null}
               <div className="student-course-meta">
                 <span>
                   Vắng{" "}
@@ -300,7 +329,11 @@ export function MySections({ session }: { session: Session }) {
                   Tổng điểm <b>{num(s.totalScore)}</b>
                 </span>
               </div>
-              <RiskBadge level={s.riskLevel} />
+              {s.isFinished ? (
+                <span className="finished-badge">✓ Đã hoàn thành học phần</span>
+              ) : (
+                <RiskBadge level={s.riskLevel} />
+              )}
             </button>
           ))}
         </div>
