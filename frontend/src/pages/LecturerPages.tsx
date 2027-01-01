@@ -422,6 +422,16 @@ export function CreateSection({
                 </Field>
               ))}
             </div>
+            <p className="muted">
+              Tổng 4 trọng số:{" "}
+              {Math.round(
+                Object.values<number>(form.weights).reduce(
+                  (a, b) => a + Number(b),
+                  0,
+                ) * 1000,
+              ) / 1000}{" "}
+              (phải bằng 1)
+            </p>
             <div className="schedule-form-section">
               <div className="eyebrow">LỊCH HỌC HẰNG TUẦN</div>
               {form.schedule.meetings.length === 0 && (
