@@ -1226,3 +1226,8 @@ p {
 .welcome-band p {
   text-wrap: balance;
 }
+
+/* Hộp lỗi trong cửa sổ popup: luật ".modal div { color: inherit }" làm chữ lỗi thành màu sáng trên nền hồng nhạt (không đọc được) */
+.modal .error-box {
+  color: #9a4536;
+}
