@@ -204,10 +204,12 @@ export function CreateSection({
           lecturerId: String(initial.lecturerId),
           totalSessions: initial.totalSessions,
           schedule: {
-            weekday: initial.schedule?.weekday ?? "",
-            startPeriod: initial.schedule?.startPeriod ?? "",
-            periodCount: initial.schedule?.periodCount ?? "",
-            roomId: initial.schedule?.roomId ?? "",
+            meetings: (initial.schedule?.meetings || []).map((m: Row) => ({
+              weekday: String(m.weekday),
+              startPeriod: String(m.startPeriod),
+              periodCount: String(m.periodCount),
+              roomId: String(m.roomId),
+            })),
             examDate: initial.schedule?.examDate ?? "",
             examStartTime: initial.schedule?.examStartTime ?? "",
             examRoomId: initial.schedule?.examRoomId ?? "",
@@ -226,10 +228,7 @@ export function CreateSection({
             finalWeight: 0.4,
           },
           schedule: {
-            weekday: "",
-            startPeriod: "",
-            periodCount: "",
-            roomId: "",
+            meetings: [],
             examDate: "",
             examStartTime: "",
             examRoomId: "",
@@ -264,21 +263,14 @@ export function CreateSection({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const schedule = form.schedule;
-    const classScheduleFields = [
-      schedule.weekday,
-      schedule.startPeriod,
-      schedule.periodCount,
-      schedule.roomId,
-    ];
-    const filledClassFields = classScheduleFields.filter(
-      (v) => v !== "" && v != null,
-    ).length;
+    const meetings: Row[] = schedule.meetings;
     if (
-      filledClassFields !== 0 &&
-      filledClassFields !== classScheduleFields.length
+      meetings.some(
+        (m) => !m.weekday || !m.startPeriod || !m.periodCount || !m.roomId,
+      )
     ) {
       setMsg(
-        "Lịch học cần chọn đủ thứ, tiết bắt đầu, số tiết và phòng; hoặc để trống toàn bộ.",
+        "Mỗi buổi học cần chọn đủ thứ, tiết bắt đầu, số tiết và phòng; hoặc xóa buổi chưa điền.",
       );
       return;
     }
@@ -298,23 +290,17 @@ export function CreateSection({
           lecturerId: +form.lecturerId,
           totalSessions: +form.totalSessions,
           schedule:
-            filledClassFields ||
+            meetings.length ||
             schedule.examDate ||
             schedule.examStartTime ||
             schedule.examRoomId
               ? {
-                  weekday:
-                    schedule.weekday === "" ? null : Number(schedule.weekday),
-                  startPeriod:
-                    schedule.startPeriod === ""
-                      ? null
-                      : Number(schedule.startPeriod),
-                  periodCount:
-                    schedule.periodCount === ""
-                      ? null
-                      : Number(schedule.periodCount),
-                  roomId:
-                    schedule.roomId === "" ? null : Number(schedule.roomId),
+                  meetings: meetings.map((m) => ({
+                    weekday: Number(m.weekday),
+                    startPeriod: Number(m.startPeriod),
+                    periodCount: Number(m.periodCount),
+                    roomId: Number(m.roomId),
+                  })),
                   examDate: schedule.examDate || null,
                   examStartTime: schedule.examStartTime || null,
                   examRoomId:
@@ -438,89 +424,139 @@ export function CreateSection({
             </div>
             <div className="schedule-form-section">
               <div className="eyebrow">LỊCH HỌC HẰNG TUẦN</div>
-              <div className="form-grid">
-                <Field label="Thứ">
-                  <select
-                    value={form.schedule.weekday}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        schedule: { ...form.schedule, weekday: e.target.value },
-                      })
-                    }
-                  >
-                    <option value="">Chưa xếp lịch</option>
-                    {[
-                      [2, "Thứ hai"],
-                      [3, "Thứ ba"],
-                      [4, "Thứ tư"],
-                      [5, "Thứ năm"],
-                      [6, "Thứ sáu"],
-                      [7, "Thứ bảy"],
-                      [8, "Chủ nhật"],
-                    ].map(([v, l]) => (
-                      <option value={v} key={v}>
-                        {l}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label="Tiết bắt đầu">
-                  <input
-                    type="number"
-                    min="1"
-                    max="12"
-                    value={form.schedule.startPeriod}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        schedule: {
-                          ...form.schedule,
-                          startPeriod: e.target.value,
-                        },
-                      })
-                    }
-                    placeholder="1–12"
-                  />
-                </Field>
-                <Field label="Số tiết">
-                  <input
-                    type="number"
-                    min="1"
-                    max="12"
-                    value={form.schedule.periodCount}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        schedule: {
-                          ...form.schedule,
-                          periodCount: e.target.value,
-                        },
-                      })
-                    }
-                    placeholder="Số tiết liên tiếp"
-                  />
-                </Field>
-                <Field label="Phòng học">
-                  <select
-                    value={form.schedule.roomId}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        schedule: { ...form.schedule, roomId: e.target.value },
-                      })
-                    }
-                  >
-                    <option value="">Chưa xếp phòng</option>
-                    {rooms.map((room) => (
-                      <option value={room.id} key={room.id}>
-                        {room.code} · {room.building}, tầng {room.floor} ·{" "}
-                        {room.capacity} chỗ
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-              </div>
+              {form.schedule.meetings.length === 0 && (
+                <p className="form-hint">
+                  Chưa xếp lịch học. Bấm “Thêm buổi học” để chọn thứ, tiết và
+                  phòng; một lớp có thể học nhiều thứ trong tuần.
+                </p>
+              )}
+              {form.schedule.meetings.map((m: Row, idx: number) => {
+                const setMeeting = (patch: Row) =>
+                  setForm({
+                    ...form,
+                    schedule: {
+                      ...form.schedule,
+                      meetings: form.schedule.meetings.map(
+                        (x: Row, i: number) =>
+                          i === idx ? { ...x, ...patch } : x,
+                      ),
+                    },
+                  });
+                return (
+                  <div className="meeting-row" key={idx}>
+                    <div className="meeting-row-head">
+                      <b>Buổi {idx + 1}</b>
+                      <button
+                        type="button"
+                        className="link-danger"
+                        onClick={() =>
+                          setForm({
+                            ...form,
+                            schedule: {
+                              ...form.schedule,
+                              meetings: form.schedule.meetings.filter(
+                                (_: Row, i: number) => i !== idx,
+                              ),
+                            },
+                          })
+                        }
+                      >
+                        Xóa buổi này
+                      </button>
+                    </div>
+                    <div className="form-grid">
+                      <Field label="Thứ">
+                        <select
+                          value={m.weekday}
+                          onChange={(e) =>
+                            setMeeting({ weekday: e.target.value })
+                          }
+                        >
+                          <option value="">Chọn thứ</option>
+                          {[
+                            [2, "Thứ hai"],
+                            [3, "Thứ ba"],
+                            [4, "Thứ tư"],
+                            [5, "Thứ năm"],
+                            [6, "Thứ sáu"],
+                            [7, "Thứ bảy"],
+                            [8, "Chủ nhật"],
+                          ].map(([v, l]) => (
+                            <option value={v} key={v}>
+                              {l}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                      <Field label="Tiết bắt đầu">
+                        <input
+                          type="number"
+                          min="1"
+                          max="12"
+                          value={m.startPeriod}
+                          onChange={(e) =>
+                            setMeeting({ startPeriod: e.target.value })
+                          }
+                          placeholder="1–12"
+                        />
+                      </Field>
+                      <Field label="Số tiết">
+                        <input
+                          type="number"
+                          min="1"
+                          max="12"
+                          value={m.periodCount}
+                          onChange={(e) =>
+                            setMeeting({ periodCount: e.target.value })
+                          }
+                          placeholder="Số tiết liên tiếp"
+                        />
+                      </Field>
+                      <Field label="Phòng học">
+                        <select
+                          value={m.roomId}
+                          onChange={(e) =>
+                            setMeeting({ roomId: e.target.value })
+                          }
+                        >
+                          <option value="">Chọn phòng</option>
+                          {rooms.map((room) => (
+                            <option value={room.id} key={room.id}>
+                              {room.code} · {room.building}, tầng {room.floor}{" "}
+                              · {room.capacity} chỗ
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                    </div>
+                  </div>
+                );
+              })}
+              {form.schedule.meetings.length < 7 && (
+                <button
+                  type="button"
+                  className="button button-outline add-meeting"
+                  onClick={() =>
+                    setForm({
+                      ...form,
+                      schedule: {
+                        ...form.schedule,
+                        meetings: [
+                          ...form.schedule.meetings,
+                          {
+                            weekday: "",
+                            startPeriod: "",
+                            periodCount: "3",
+                            roomId: "",
+                          },
+                        ],
+                      },
+                    })
+                  }
+                >
+                  + Thêm buổi học
+                </button>
+              )}
               <div className="eyebrow">LỊCH THI CUỐI KỲ</div>
               <div className="form-grid">
                 <Field label="Ngày thi">
@@ -640,27 +676,30 @@ export function SectionDetail({
           <span>{detail?.totalSessions ?? section.totalSessions} buổi học</span>
         </div>
       </div>
-      {(detail?.schedule?.weekday || detail?.schedule?.examDate) && (
+      {(detail?.schedule?.meetings?.length || detail?.schedule?.examDate) && (
         <div className="section-schedule-strip">
-          {detail.schedule.weekday && (
+          {detail.schedule.meetings?.length > 0 && (
             <span>
               <b>LỊCH HỌC</b>
-              {
-                [
-                  "",
-                  "",
-                  "Thứ hai",
-                  "Thứ ba",
-                  "Thứ tư",
-                  "Thứ năm",
-                  "Thứ sáu",
-                  "Thứ bảy",
-                  "Chủ nhật",
-                ][detail.schedule.weekday]
-              }{" "}
-              · {hm(detail.schedule.startTime)}–{hm(detail.schedule.endTime)} ·{" "}
-              {detail.schedule.roomCode}, {detail.schedule.building}, tầng{" "}
-              {detail.schedule.floor}
+              {detail.schedule.meetings.map((m: Row, i: number) => (
+                <span key={i} className="meeting-chip">
+                  {
+                    [
+                      "",
+                      "",
+                      "Thứ hai",
+                      "Thứ ba",
+                      "Thứ tư",
+                      "Thứ năm",
+                      "Thứ sáu",
+                      "Thứ bảy",
+                      "Chủ nhật",
+                    ][m.weekday]
+                  }{" "}
+                  · {hm(m.startTime)}–{hm(m.endTime)} · {m.roomCode},{" "}
+                  {m.building}, tầng {m.floor}
+                </span>
+              ))}
             </span>
           )}
           {detail.schedule.examDate && (

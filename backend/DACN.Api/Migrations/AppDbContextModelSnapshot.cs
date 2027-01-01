@@ -160,22 +160,10 @@ namespace DACN.Api.Migrations
                         .HasPrecision(3, 2)
                         .HasColumnType("decimal(3,2)");
 
-                    b.Property<int?>("PeriodCount")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("RoomId")
-                        .HasColumnType("int");
-
                     b.Property<int>("SemesterId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("StartPeriod")
-                        .HasColumnType("int");
-
                     b.Property<int>("TotalSessions")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("Weekday")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -189,14 +177,10 @@ namespace DACN.Api.Migrations
 
                     b.HasIndex("LecturerId");
 
-                    b.HasIndex("RoomId");
-
                     b.HasIndex("SemesterId");
 
                     b.ToTable("CourseSections", t =>
                         {
-                            t.HasCheckConstraint("CK_CourseSections_Schedule", "([Weekday] IS NULL AND [StartPeriod] IS NULL AND [PeriodCount] IS NULL AND [RoomId] IS NULL) OR ([Weekday] BETWEEN 2 AND 8 AND [StartPeriod] BETWEEN 1 AND 12 AND [PeriodCount] >= 1 AND [StartPeriod] + [PeriodCount] - 1 <= 12 AND [RoomId] IS NOT NULL)");
-
                             t.HasCheckConstraint("CK_CourseSections_TotalSessions", "[TotalSessions] > 0");
 
                             t.HasCheckConstraint("CK_CourseSections_Weights", "[AttendanceWeight] + [AssignmentWeight] + [MidtermWeight] + [FinalWeight] = 1");
@@ -518,6 +502,41 @@ namespace DACN.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DACN.Api.Entities.SectionMeeting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseSectionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PeriodCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoomId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StartPeriod")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Weekday")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseSectionId");
+
+                    b.HasIndex("RoomId");
+
+                    b.ToTable("SectionMeetings", t =>
+                        {
+                            t.HasCheckConstraint("CK_SectionMeetings_Schedule", "[Weekday] BETWEEN 2 AND 8 AND [StartPeriod] BETWEEN 1 AND 12 AND [PeriodCount] >= 1 AND [StartPeriod] + [PeriodCount] - 1 <= 12");
+                        });
+                });
+
             modelBuilder.Entity("DACN.Api.Entities.Semester", b =>
                 {
                     b.Property<int>("Id")
@@ -747,11 +766,6 @@ namespace DACN.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("DACN.Api.Entities.Room", "Room")
-                        .WithMany("CourseSections")
-                        .HasForeignKey("RoomId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("DACN.Api.Entities.Semester", "Semester")
                         .WithMany("CourseSections")
                         .HasForeignKey("SemesterId")
@@ -763,8 +777,6 @@ namespace DACN.Api.Migrations
                     b.Navigation("ExamRoom");
 
                     b.Navigation("Lecturer");
-
-                    b.Navigation("Room");
 
                     b.Navigation("Semester");
                 });
@@ -837,6 +849,25 @@ namespace DACN.Api.Migrations
                     b.Navigation("ModelVersion");
                 });
 
+            modelBuilder.Entity("DACN.Api.Entities.SectionMeeting", b =>
+                {
+                    b.HasOne("DACN.Api.Entities.CourseSection", "CourseSection")
+                        .WithMany("Meetings")
+                        .HasForeignKey("CourseSectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DACN.Api.Entities.Room", "Room")
+                        .WithMany("Meetings")
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CourseSection");
+
+                    b.Navigation("Room");
+                });
+
             modelBuilder.Entity("DACN.Api.Entities.Student", b =>
                 {
                     b.HasOne("DACN.Api.Entities.Department", "Department")
@@ -889,6 +920,8 @@ namespace DACN.Api.Migrations
                     b.Navigation("AttendanceSessions");
 
                     b.Navigation("Enrollments");
+
+                    b.Navigation("Meetings");
                 });
 
             modelBuilder.Entity("DACN.Api.Entities.Department", b =>
@@ -923,7 +956,7 @@ namespace DACN.Api.Migrations
 
             modelBuilder.Entity("DACN.Api.Entities.Room", b =>
                 {
-                    b.Navigation("CourseSections");
+                    b.Navigation("Meetings");
                 });
 
             modelBuilder.Entity("DACN.Api.Entities.Semester", b =>

@@ -145,7 +145,7 @@ public static class DemoDataSeeder
                 AttendanceWeight = weights.AttendanceWeight, AssignmentWeight = weights.AssignmentWeight,
                 MidtermWeight = weights.MidtermWeight, FinalWeight = weights.FinalWeight,
                 // Mỗi lớp một cặp (thứ, ca) riêng: thứ 2..6, ca 3 tiết (tiết 1-3, 4-6, 7-9, 10-12) nên sinh viên và giảng viên không bao giờ trùng giờ
-                Weekday = 2 + i % 5, StartPeriod = 1 + i / 5 * 3, PeriodCount = 3, Room = rooms[(i * 5 + semIndex * 3) % rooms.Count],
+                Meetings = [new SectionMeeting { Weekday = 2 + i % 5, StartPeriod = 1 + i / 5 * 3, PeriodCount = 3, Room = rooms[(i * 5 + semIndex * 3) % rooms.Count] }],
                 ExamDate = ExamDay(semEnd.AddDays(-14 + i % 10)), ExamStartTime = i % 2 == 0 ? new TimeOnly(7, 30) : new TimeOnly(13, 30),
                 ExamRoom = rooms[(i * 7 + semIndex) % rooms.Count],
             }).ToList();
