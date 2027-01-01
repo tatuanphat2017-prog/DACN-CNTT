@@ -102,6 +102,15 @@ def test_predict_shape_and_consistency(client):
         assert all(f["direction"] in ("increase", "decrease") and f["feature"] in FEATURES and f["impact"] >= 0 for f in p["factors"])
 
 
+def test_prior_gpa_is_never_listed_as_a_main_factor(client):
+    """GPA tích lũy chỉ là học lực nền: vẫn dùng để dự đoán nhưng không hiện trong "yếu tố chính"."""
+    weak_gpa = {"id": 1, "absent_rate": 0.05, "late_rate": 0.0, "assignment_score": 8.0, "midterm_score": 8.0, "prior_gpa": 0.1}
+    predictions = client.post("/predict", json={"items": [weak_gpa, BAD]}).json()["predictions"]
+    for p in predictions:
+        assert p["factors"]
+        assert "prior_gpa" not in {f["feature"] for f in p["factors"]}
+
+
 def test_risky_student_scores_higher_and_is_explained(client):
     good, bad = client.post("/predict", json={"items": [GOOD, BAD]}).json()["predictions"]
     assert bad["probability"] > good["probability"] + 0.3
@@ -132,13 +141,17 @@ def test_risk_is_monotonic_in_every_feature(client, feature, direction):
 
 
 def test_explanations_never_contradict_common_sense(client):
-    """Sinh viên điểm/GPA thấp: các yếu tố điểm/GPA phải 'increase'; điểm/GPA cao: phải 'decrease'."""
+    """Sinh viên điểm thấp: các yếu tố điểm phải 'increase'; điểm cao: phải 'decrease' (GPA không được liệt kê)."""
     low = {"id": 1, "absent_rate": 0.0, "late_rate": 0.0, "assignment_score": 2.0, "midterm_score": 2.0, "prior_gpa": 1.0}
     high = {"id": 2, "absent_rate": 0.0, "late_rate": 0.0, "assignment_score": 9.5, "midterm_score": 9.5, "prior_gpa": 3.9}
     p_low, p_high = client.post("/predict", json={"items": [low, high]}).json()["predictions"]
-    for factor in p_low["factors"]:
+    scores = {"assignment_score", "midterm_score"}
+    low_scores = [f for f in p_low["factors"] if f["feature"] in scores]
+    high_scores = [f for f in p_high["factors"] if f["feature"] in scores]
+    assert low_scores and high_scores
+    for factor in low_scores:
         assert factor["direction"] == "increase", factor
-    for factor in p_high["factors"]:
+    for factor in high_scores:
         assert factor["direction"] == "decrease", factor
 
 
