@@ -5,6 +5,10 @@ import pandas as pd
 
 from .features import FEATURES
 
+# GPA tích lũy vẫn là đầu vào của mô hình nhưng không hiển thị như một "yếu tố chính": đó là học lực nền từ các kỳ trước,
+# không phải điều xảy ra ở môn đang học nên giảng viên không thể can thiệp trong môn này.
+HIDDEN_FACTORS = {"prior_gpa"}
+
 
 def explain_batch(model, reference: dict, X: pd.DataFrame, top: int = 3, min_impact: float = 0.01) -> list[list[dict]]:
     """
@@ -14,6 +18,7 @@ def explain_batch(model, reference: dict, X: pd.DataFrame, top: int = 3, min_imp
     Dương: đặc trưng đang làm tăng nguy cơ ("increase"). Âm: đang làm giảm nguy cơ ("decrease").
     Nhẹ hơn nhiều so với SHAP nhưng đủ cho lời giải thích ngắn trên giao diện. Tính cả lô trong một lần gọi model.
     Đặc trưng bị thiếu (NaN) không được đưa vào danh sách: không thể quy nguyên nhân cho dữ liệu không có.
+    Các đặc trưng trong HIDDEN_FACTORS (GPA tích lũy) vẫn ảnh hưởng đến xác suất nhưng không được liệt kê làm yếu tố chính.
     Trả về, cho mỗi dòng, tối đa `top` yếu tố có ảnh hưởng lớn nhất (Impact >= min_impact; luôn có ít nhất 1 yếu tố).
     """
     n = len(X)
@@ -24,7 +29,7 @@ def explain_batch(model, reference: dict, X: pd.DataFrame, top: int = 3, min_imp
     results = []
     for i in range(n):
         contributions = [(feature, float(proba[i] - proba[n * (j + 1) + i])) for j, feature in enumerate(FEATURES)
-                         if pd.notna(base_frame.at[i, feature])]
+                         if feature not in HIDDEN_FACTORS and pd.notna(base_frame.at[i, feature])]
         contributions.sort(key=lambda item: abs(item[1]), reverse=True)
         chosen = [c for c in contributions[:top] if abs(c[1]) >= min_impact] or contributions[:1]
         results.append([
